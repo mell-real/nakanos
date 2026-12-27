@@ -30,7 +30,7 @@ for file in $required_files; do
     fi
 done
 
-for package in niri fastfetch; do
+for package in fastfetch lxqt-session xorg-server xinit openbox linux-lts; do
     if ! grep -Eq "^[[:space:]]*$package[[:space:]]*$" packages/desktop.txt; then
         printf 'packages/desktop.txt must include %s.\n' "$package" >&2
         exit 1

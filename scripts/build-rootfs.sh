@@ -62,6 +62,7 @@ install -m 0644 "$PROJECT_DIR/config/dinit/boot" "$ROOTFS/etc/dinit.d/boot"
 install -m 0644 "$PROJECT_DIR/config/dinit/early-filesystems" "$ROOTFS/etc/dinit.d/early-filesystems"
 install -m 0755 "$PROJECT_DIR/config/dinit/early-filesystems.sh" "$ROOTFS/etc/dinit.d/early-filesystems.sh"
 install -m 0644 "$PROJECT_DIR/config/dinit/tty1" "$ROOTFS/etc/dinit.d/tty1"
+install -m 0644 "$PROJECT_DIR/config/dinit/ttyS0" "$ROOTFS/etc/dinit.d/ttyS0"
 
 [ -x "$ROOTFS/bin/busybox" ] || fail "BusyBox is missing."
 chroot "$ROOTFS" /bin/busybox --list | grep -qx getty || fail "BusyBox was built without getty."

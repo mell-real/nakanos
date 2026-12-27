@@ -5,22 +5,22 @@
 The first build target is an x86_64 Alpine v3.25 root filesystem with Dinit as
 PID 1. Alpine's package manager remains `apk`.
 
-Alpine v3.25 publishes `dinit` and `dinit-shutdown` in the community
-repository for x86_64. The `alpine-base` metapackage currently depends on
-OpenRC-related packages, so the initial builder deliberately installs the
-lower-level base packages instead of `alpine-base`.
+Alpine v3.25 provides `dinit` and `dinit-shutdown` in its community
+repository for x86_64. The builder deliberately avoids the `alpine-base`
+metapackage because its current dependency set pulls OpenRC-related packages.
+Instead, it installs lower-level Alpine base packages and the Dinit packages
+from `packages/base.txt`.
 
-This is an initial rootfs assembly stage, not a finished distribution image.
-It does not yet include a kernel, initramfs, bootloader, installer, desktop, or
-server profile.
+This stage creates a rootfs directory and archive. It is not a finished
+distribution image: kernel, initramfs, bootloader, installer, and VM boot
+validation are still separate work.
 
-## Build host
+## Local build
 
 Use an x86_64 Alpine Linux host with network access and root privileges.
 
-Generate a SHA-512 crypt password hash on the build host (for example with
-`openssl passwd -6`) and pass it through the environment. Never commit the
-hash or a plaintext password.
+For a local build, you may provide a SHA-512 crypt password hash generated
+locally (for example with `openssl passwd -6`). The hash is not written to git.
 
 ```sh
 export ROOT_PASSWORD_HASH='<sha512-crypt-hash>'
@@ -28,27 +28,38 @@ make rootfs
 make check-rootfs
 ```
 
+If `ROOT_PASSWORD_HASH` is omitted, the builder keeps the root account locked.
+That is the mode used for automated builds; do not assume the generated rootfs
+is ready for interactive login.
+
 The build script refuses to overwrite an existing `build/rootfs` directory.
 Remove that directory deliberately before starting a fresh build.
 
 ## Output
 
 - `build/rootfs/` — unpacked target filesystem.
-- `build/nakanos-rootfs-v3.25-x86_64.tar.gz` — rootfs archive.
+- `build/nakanos-rootfs-v3.25-x86_64.tar.gz` — compressed rootfs archive.
 - `build/packages-v3.25-x86_64.txt` — installed package inventory.
 
-The package inventory records the exact package versions selected from the
-v3.25 repositories at build time. Repository branch pinning is not the same as
-a frozen repository snapshot, so fully reproducible package resolution is still
+The package inventory records the package versions selected from the v3.25
+repositories at build time. Repository branch pinning is not the same as a
+frozen repository snapshot, so fully reproducible package resolution remains
 future work.
 
-## Important implementation notes
+## Automated build
 
-- The builder does not install Alpine's `alpine-base` metapackage because its
-  dependency closure pulls in OpenRC.
-- It installs `alpine-baselayout`, `alpine-release`, `apk-tools`, BusyBox,
-  musl, Dinit, and Dinit shutdown utilities directly.
-- The rootfs receives a Dinit `boot` target and a BusyBox getty service.
-- The root password hash is supplied by the builder and is never stored in git.
-- The generated archive is not advertised as bootable until a kernel,
-  initramfs, shutdown path, and QEMU boot test have been completed.
+GitHub Actions builds the same rootfs in an Alpine 3.25 container and publishes
+the rootfs archive and package inventory as workflow artifacts when the build
+succeeds.
+
+## Implementation notes
+
+- The builder does not install `alpine-base`, whose current dependency closure
+  includes OpenRC.
+- It installs Alpine base components, BusyBox, musl, Dinit, and Dinit shutdown
+  utilities directly.
+- The rootfs contains Dinit services for early virtual filesystems and a
+  BusyBox console getty.
+- No default root password is embedded.
+- The generated archive is not called bootable until kernel, initramfs,
+  shutdown/reboot, and QEMU tests pass.

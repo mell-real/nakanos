@@ -91,15 +91,21 @@ chmod 0755 "$INITRD/init"
 
 (
     cd "$INITRD"
-    find . -print | cpio -o -H newc 2>/dev/null | gzip -9
-) > "$INITRAMFS"
+    find . -print | cpio -o -H newc > "$BUILD_DIR/initramfs.cpio"
+)
+[ -s "$BUILD_DIR/initramfs.cpio" ] || fail "The initramfs cpio archive is empty."
+gzip -9 -c "$BUILD_DIR/initramfs.cpio" > "$INITRAMFS"
+gzip -t "$INITRAMFS" || fail "The initramfs gzip stream is corrupt."
+cpio -it < "$BUILD_DIR/initramfs.cpio" > "$BUILD_DIR/initramfs.contents" 2>/dev/null
+grep -qx './init' "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain ./init."
+grep -qx './rootfs.tar.gz' "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain ./rootfs.tar.gz."
 
 cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'GRUB_EOF'
 set default=0
 set timeout=5
 
 menuentry "NakanOS v3.25 (Live)" {
-    linux /boot/vmlinuz-lts noapic earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8 initcall_debug
+    linux /boot/vmlinuz-lts noapic rdinit=/init earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8 initcall_debug
     initrd /boot/initramfs-nakanos
 }
 GRUB_EOF

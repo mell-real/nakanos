@@ -91,9 +91,9 @@ MOTD_EOF
 
 cat > "$ROOTFS/etc/issue" <<'ISSUE_EOF'
 NakanOS Live
-Kernel \\r on \\m
+Kernel \r on \m
 ISSUE_EOF
-printf 'nakanos\\n' > "$ROOTFS/etc/hostname"
+printf 'nakanos\n' > "$ROOTFS/etc/hostname"
 
 DINIT_BIN=$(find "$ROOTFS" -type f -name dinit -print -quit)
 [ -n "$DINIT_BIN" ] || fail "The dinit executable was not installed."

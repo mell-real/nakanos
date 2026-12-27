@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-EDITION=${NAKANOS_EDITION:-desktop}
+EDITION=\${NAKANOS_EDITION:-desktop}
 [ "$#" -ge 1 ] || {
     echo "Usage: $0 ROOTFS_DIRECTORY" >&2
     exit 2
@@ -38,15 +38,12 @@ fi
 
 grep -q '^P:dinit$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit package is not recorded as installed."
 grep -q '^P:dinit-shutdown$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit shutdown utilities are missing."
+
 if [ "$EDITION" = "desktop" ]; then
     [ -x "$ROOTFS/usr/bin/niri" ] || fail "Niri compositor is missing from the Desktop rootfs."
-    grep -q '^P:niri
-echo "NakanOS rootfs checks passed."
- "$ROOTFS/lib/apk/db/installed" || fail "Niri package is not recorded as installed."
+    grep -q '^P:niri$' "$ROOTFS/lib/apk/db/installed" || fail "Niri package is not recorded as installed."
     [ -x "$ROOTFS/usr/bin/fastfetch" ] || fail "Fastfetch is missing from the Desktop rootfs."
-    grep -q '^P:fastfetch
-echo "NakanOS rootfs checks passed."
- "$ROOTFS/lib/apk/db/installed" || fail "Fastfetch package is not recorded as installed."
+    grep -q '^P:fastfetch$' "$ROOTFS/lib/apk/db/installed" || fail "Fastfetch package is not recorded as installed."
     [ -s "$ROOTFS/usr/share/nakanos/fastfetch/naku.ans" ] || fail "Naku Fastfetch logo is missing."
     [ -s "$ROOTFS/etc/fastfetch/config.jsonc" ] || fail "NakanOS Fastfetch config is missing."
 fi

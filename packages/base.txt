@@ -1,0 +1,4 @@
+# Common NakanOS package additions.
+# apk and BusyBox are provided by the Alpine base system.
+dinit
+dinit-shutdown

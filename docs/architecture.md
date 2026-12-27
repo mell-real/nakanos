@@ -53,7 +53,7 @@ A minimal edition is not currently planned.
 ## Package layout
 
 - `packages/base.txt`: intentional additions to the shared base.
-- `packages/desktop.txt`: Desktop-specific package selections (to be defined).
+- `packages/desktop.txt`: LXQt/X11 Desktop package selections.
 - `packages/server.txt`: Server-specific package selections (to be defined).
 
 The rootfs builder installs lower-level Alpine base packages directly. It does

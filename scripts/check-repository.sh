@@ -16,6 +16,7 @@ config/dinit/early-filesystems
 config/dinit/early-filesystems.sh
 config/dinit/tty1
 config/dinit/ttyS0
+config/nakanos-autologin
 scripts/build-rootfs.sh
 scripts/build-iso.sh
 scripts/check-iso.sh

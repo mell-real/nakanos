@@ -30,6 +30,17 @@ case "$INIT_TARGET" in
 esac
 [ -x "$INIT_FILE" ] || fail "/sbin/init target is not executable inside the rootfs."
 [ -f "$ROOTFS/lib/apk/db/installed" ] || fail "APK package database is missing."
+[ -x "$ROOTFS/usr/bin/niri" ] || fail "Niri compositor is missing from the default Desktop rootfs."
+grep -q '^P:niri
+if grep -Eq '^P:(openrc|busybox-openrc|busybox-mdev-openrc)$' "$ROOTFS/lib/apk/db/installed"; then
+    fail "OpenRC package detected in the NakanOS base rootfs."
+fi
+
+grep -q '^P:dinit$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit package is not recorded as installed."
+grep -q '^P:dinit-shutdown$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit shutdown utilities are missing."
+
+echo "NakanOS rootfs checks passed."
+ "$ROOTFS/lib/apk/db/installed" || fail "Niri package is not recorded as installed."
 
 if grep -Eq '^P:(openrc|busybox-openrc|busybox-mdev-openrc)$' "$ROOTFS/lib/apk/db/installed"; then
     fail "OpenRC package detected in the NakanOS base rootfs."

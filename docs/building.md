@@ -1,65 +1,61 @@
-# Building the NakanOS root filesystem
+# Building NakanOS
 
-## Current target
+## Target
 
-The first build target is an x86_64 Alpine v3.25 root filesystem with Dinit as
-PID 1. Alpine's package manager remains `apk`.
+NakanOS targets Alpine Linux v3.25 on x86_64, with Dinit as PID 1 and apk
+as the package manager. The build avoids Alpine's `alpine-base` metapackage
+because its current dependency closure pulls OpenRC-related packages.
 
-Alpine v3.25 provides `dinit` and `dinit-shutdown` in its community
-repository for x86_64. The builder deliberately avoids the `alpine-base`
-metapackage because its current dependency set pulls OpenRC-related packages.
-Instead, it installs lower-level Alpine base packages and the Dinit packages
-from `packages/base.txt`.
+## Build a live ISO
 
-This stage creates a rootfs directory and archive. It is not a finished
-distribution image: kernel, initramfs, bootloader, installer, and VM boot
-validation are still separate work.
-
-## Local build
-
-Use an x86_64 Alpine Linux host with network access and root privileges.
-
-For a local build, you may provide a SHA-512 crypt password hash generated
-locally (for example with `openssl passwd -6`). The hash is not written to git.
+Use an x86_64 Alpine Linux v3.25 host with network access and root privileges.
+The builder installs build-only tools (Linux LTS, GRUB, xorriso, mtools, cpio,
+and static BusyBox) in the build environment; these tools are not added to the
+target rootfs.
 
 ```sh
-export ROOT_PASSWORD_HASH='<sha512-crypt-hash>'
-make rootfs
-make check-rootfs
+make clean
+make iso
+make check-iso
 ```
 
-If `ROOT_PASSWORD_HASH` is omitted, the builder keeps the root account locked.
-That is the mode used for automated builds; do not assume the generated rootfs
-is ready for interactive login.
-
-The build script refuses to overwrite an existing `build/rootfs` directory.
-Remove that directory deliberately before starting a fresh build.
-
-## Output
+The build produces:
 
 - `build/rootfs/` — unpacked target filesystem.
 - `build/nakanos-rootfs-v3.25-x86_64.tar.gz` — compressed rootfs archive.
-- `build/packages-v3.25-x86_64.txt` — installed package inventory.
+- `build/packages-v3.25-x86_64.txt` — installed target package inventory.
+- `build/nakanos-v3.25-x86_64.iso` — hybrid GRUB BIOS/UEFI live ISO.
 
-The package inventory records the package versions selected from the v3.25
-repositories at build time. Repository branch pinning is not the same as a
-frozen repository snapshot, so fully reproducible package resolution remains
-future work.
+The ISO embeds the rootfs archive in a small custom initramfs. At boot, the
+initramfs mounts kernel virtual filesystems, unpacks the rootfs into a 512 MiB
+tmpfs, moves `/dev`, `/proc`, and `/sys` into the new root, and executes
+`/sbin/init`. That symlink resolves to Dinit. The live root filesystem is
+RAM-backed and changes are not persistent across reboot.
 
-## Automated build
+A serial getty is included for virtual machines and headless boot testing.
+The default root account remains locked; no password is embedded.
 
-GitHub Actions builds the same rootfs in an Alpine 3.25 container and publishes
-the rootfs archive and package inventory as workflow artifacts when the build
-succeeds.
+## Clean builds
 
-## Implementation notes
+The rootfs builder deliberately refuses to overwrite an existing
+`build/rootfs`. Use `make clean` before rebuilding after changing the base
+service definitions or package manifest.
 
-- The builder does not install `alpine-base`, whose current dependency closure
-  includes OpenRC.
-- It installs Alpine base components, BusyBox, musl, Dinit, and Dinit shutdown
-  utilities directly.
-- The rootfs contains Dinit services for early virtual filesystems and a
-  BusyBox console getty.
-- No default root password is embedded.
-- The generated archive is not called bootable until kernel, initramfs,
-  shutdown/reboot, and QEMU tests pass.
+## Automated validation
+
+GitHub Actions:
+1. Runs repository and shell syntax checks.
+2. Builds and validates the rootfs in Alpine 3.25.
+3. Builds the BIOS/UEFI ISO.
+4. Boots the ISO in QEMU and waits for the serial login prompt.
+5. Publishes the ISO as a workflow artifact when the build and boot test pass.
+
+The ISO boot test is an initial virtual-machine smoke test, not full hardware
+validation. Shutdown/reboot, persistent installation, networking, graphics,
+and physical hardware support remain future work.
+
+## Password handling
+
+If a local interactive login is needed, generate a SHA-512 crypt hash locally
+and pass it as `ROOT_PASSWORD_HASH` to the rootfs build. Never commit the hash.
+If omitted, root remains locked, which is the CI default.

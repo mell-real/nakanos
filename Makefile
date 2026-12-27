@@ -8,13 +8,13 @@ help:
 	@echo "  make clean        - remove generated build output"
 
 check:
-	@./scripts/check-repository.sh
+	@sh ./scripts/check-repository.sh
 
 rootfs:
-	@./scripts/build-rootfs.sh
+	@sh ./scripts/build-rootfs.sh
 
 check-rootfs:
-	@./scripts/check-rootfs.sh build/rootfs
+	@sh ./scripts/check-rootfs.sh build/rootfs
 
 clean:
 	@rm -rf build

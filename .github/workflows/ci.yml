@@ -1,0 +1,17 @@
+name: Repository checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check shell scripts
+        run: |
+          sh -n scripts/check-repository.sh
+      - name: Check repository structure
+        run: make check

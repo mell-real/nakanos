@@ -15,7 +15,7 @@ NakanOS is an Alpine Linux-based distribution project.
 
 ## Planned editions
 
-- **NakanOS Desktop** — graphical workstation edition. The desktop environment and graphical stack are not selected yet.
+- **NakanOS Desktop** — graphical workstation edition with Niri as the default Wayland compositor.
 - **NakanOS Server** — server-oriented edition. Its default network and remote-administration services are not selected yet.
 
 A separate minimal edition is not currently in scope.
@@ -54,7 +54,7 @@ make iso
 make check-iso
 ```
 
-The builder downloads the Alpine `linux-lts` kernel and GRUB BIOS/UEFI components, packages the rootfs into a temporary initramfs, and creates a live ISO. At boot, the initramfs unpacks the rootfs into RAM and starts Dinit as PID 1. See [Building NakanOS](docs/building.md) for details.
+The rootfs builder defaults to the Desktop profile (`NAKANOS_EDITION=desktop`), which installs Niri and its initial Wayland tools. Use `NAKANOS_EDITION=server` to select the Server profile. The installer and graphical login/session startup are not implemented yet, so the live ISO still boots to a console. The builder downloads the Alpine `linux-lts` kernel and GRUB BIOS/UEFI components, packages the rootfs into a temporary initramfs, and creates a live ISO. At boot, the initramfs unpacks the rootfs into RAM and starts Dinit as PID 1. See [Building NakanOS](docs/building.md) for details.
 
 ## Development status
 
@@ -69,7 +69,7 @@ Implemented source:
 Not implemented yet:
 - Installer and persistent disk installation
 - Shutdown/reboot integration and hardware coverage
-- Desktop and Server package profiles
+- Installer and graphical login/session startup (Niri is installed in the Desktop profile, but not launched automatically yet)
 - Network, logging, and hardware service integration
 - Installer, persistent disk installation, and release process
 

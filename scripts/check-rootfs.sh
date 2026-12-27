@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-EDITION=\${NAKANOS_EDITION:-desktop}
+EDITION=${NAKANOS_EDITION:-desktop}
 [ "$#" -ge 1 ] || {
     echo "Usage: $0 ROOTFS_DIRECTORY" >&2
     exit 2

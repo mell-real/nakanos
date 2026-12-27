@@ -22,7 +22,12 @@ fail() {
 [ -x "$ROOTFS/etc/dinit.d/early-filesystems.sh" ] || fail "Early-filesystems script is missing or not executable."
 [ -f "$ROOTFS/etc/dinit.d/tty1" ] || fail "TTY1 service is missing."
 [ -L "$ROOTFS/sbin/init" ] || fail "/sbin/init must be a symlink to Dinit."
-[ -x "$ROOTFS/sbin/init" ] || fail "/sbin/init target is not executable."
+INIT_TARGET=$(readlink "$ROOTFS/sbin/init")
+case "$INIT_TARGET" in
+    /*) INIT_FILE="$ROOTFS$INIT_TARGET" ;;
+    *) INIT_FILE="$ROOTFS/sbin/$INIT_TARGET" ;;
+esac
+[ -x "$INIT_FILE" ] || fail "/sbin/init target is not executable inside the rootfs."
 [ -f "$ROOTFS/lib/apk/db/installed" ] || fail "APK package database is missing."
 
 if grep -Eq '^P:(openrc|busybox-openrc|busybox-mdev-openrc)$' "$ROOTFS/lib/apk/db/installed"; then

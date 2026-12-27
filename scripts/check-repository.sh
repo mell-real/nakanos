@@ -40,5 +40,5 @@ if grep -Eq '^[[:space:]]*alpine-base[[:space:]]*$' packages/base.txt; then
     exit 1
 fi
 
-sh -n scripts/build-rootfs.sh scripts/check-rootfs.sh config/dinit/early-filesystems.sh
+sh -n scripts/build-rootfs.sh scripts/build-iso.sh scripts/check-iso.sh scripts/check-rootfs.sh config/dinit/early-filesystems.sh
 printf 'NakanOS source tree, package manifest, and shell syntax look OK.\n'

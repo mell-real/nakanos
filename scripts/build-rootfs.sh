@@ -81,7 +81,7 @@ install -m 0644 "$PROJECT_DIR/config/dinit/ttyS0" "$ROOTFS/etc/dinit.d/ttyS0"
 # Dedicated live account. Password auth is locked; tty1 uses a local getty
 # helper to enter this account in the disposable RAM-backed live environment.
 adduser -D -h /home/nakanos -s /bin/ash nakanos
-passwd -l nakanos
+# adduser -D already creates a locked password entry on Alpine.
 mkdir -p "$ROOTFS/usr/local/sbin"
 install -m 0755 "$PROJECT_DIR/config/nakanos-autologin" "$ROOTFS/usr/local/sbin/nakanos-autologin"
 chown -R nakanos:nakanos "$ROOTFS/home/nakanos"

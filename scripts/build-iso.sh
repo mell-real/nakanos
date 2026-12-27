@@ -87,7 +87,7 @@ set default=0
 set timeout=5
 
 menuentry "NakanOS v3.25 (Live)" {
-    linux /boot/vmlinuz-lts noapic console=ttyS0,115200n8 console=tty0 loglevel=4
+    linux /boot/vmlinuz-lts noapic earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8 initcall_debug
     initrd /boot/initramfs-nakanos
 }
 GRUB_EOF

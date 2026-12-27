@@ -1,68 +1,50 @@
-# dinit integration plan
+# dinit integration
 
 ## Decision
 
-NakanOS Desktop and NakanOS Server are planned to boot with dinit as PID 1
-and use dinit for service supervision. Alpine's `apk` remains the package
-manager. OpenRC is not the intended service manager.
-
-This document is a design and validation checklist, not a claim that the
-integration is already complete.
+NakanOS uses Dinit as its intended PID 1 and service manager. Alpine's `apk`
+remains the package manager. OpenRC is not the target service manager.
 
 ## Package source
 
-Alpine publishes dinit in its community repository for supported branches and
-architectures. The build must verify that both `dinit` and `dinit-shutdown`
-are available for the exact Alpine release and target architecture.
+Alpine v3.25 provides `dinit` and `dinit-shutdown` in the community repository
+for x86_64. The rootfs builder installs them explicitly.
 
-The build must also inspect the dependency closure of the selected Alpine
-base/metapackages. Do not remove OpenRC packages blindly: first identify
-packages and scripts required by the chosen base, installer, or other packages.
+The builder intentionally does not install Alpine's `alpine-base` metapackage:
+its current dependency set includes `openrc`, `busybox-openrc`, and
+`busybox-mdev-openrc`. Lower-level base packages are installed directly
+instead. Any additional package must have its dependency closure checked before
+it is added to the base.
 
-## Boot responsibilities
+## Initial service graph
 
-Before an image can be considered bootable, the integration must provide and
-test all of the following:
+The repository now contains initial Dinit service definitions:
 
-1. The kernel command line and initramfs hand off to the intended dinit binary.
-2. Essential virtual filesystems are mounted at the correct stage.
-3. Device management and required runtime directories are available.
-4. A system startup target brings up the required base services in dependency order.
-5. A usable console login is started through a getty service.
-6. Logging is available early enough to diagnose startup failures.
-7. Shutdown, reboot, and poweroff invoke the dinit shutdown utilities correctly.
-8. Failed required services produce useful diagnostics and do not leave the system
-   in an ambiguous partially-started state.
+- `config/dinit/boot` — system startup target.
+- `config/dinit/early-filesystems` — scripted early mount service.
+- `config/dinit/early-filesystems.sh` — mounts procfs, sysfs, devtmpfs,
+  `/run`, devpts, and `/dev/shm`.
+- `config/dinit/tty1` — BusyBox getty on the first virtual console.
 
-The exact service graph and service definitions must be based on the selected
-Alpine release and verified in a VM. Do not copy OpenRC service scripts into
-dinit service files or assume the two formats are compatible.
+The service graph is source-complete for this first stage but has not yet been
+validated by booting the generated rootfs in a VM.
 
-## Service groups
+## Remaining validation
 
-The intended service graph will be split into reusable groups:
-
-- **Base:** filesystem/runtime preparation, device management, logging, console.
-- **Server:** networking, time synchronization, SSH, and only explicitly selected
-  server services.
-- **Desktop:** networking, seat/session management, display stack, audio, and
-  graphical login once those components are selected.
-
-The groups above describe responsibilities, not implemented service definitions.
-
-## Validation checklist
-
-- [ ] Confirm dinit and dinit-shutdown package availability for the pinned Alpine release.
-- [ ] Confirm the installed init path and PID 1 handoff in the generated root filesystem.
-- [ ] Audit OpenRC package dependencies and remaining OpenRC scripts.
-- [ ] Add and validate base dinit service definitions.
+- [x] Confirm Dinit packages exist for Alpine v3.25 x86_64.
+- [x] Add initial Dinit boot and console service definitions.
+- [x] Add rootfs package assembly and static validation scripts.
+- [ ] Verify Dinit service files with the installed Dinit checker.
+- [ ] Boot the rootfs with a kernel and initramfs in QEMU.
 - [ ] Confirm console login on a clean boot.
+- [ ] Add and test logging and device-management services.
 - [ ] Confirm networking starts and stops cleanly.
 - [ ] Confirm shutdown and reboot in a VM.
-- [ ] Test both Desktop and Server service groups independently.
-- [ ] Test a second boot after package upgrades.
+- [ ] Test Desktop and Server service groups independently.
 
 ## References
 
-- Alpine package index: https://pkgs.alpinelinux.org/packages?name=dinit
-- dinit upstream project: https://github.com/davmac314/dinit
+- Alpine Dinit package: https://pkgs.alpinelinux.org/package/v3.25/community/x86_64/dinit
+- Alpine Dinit shutdown package: https://pkgs.alpinelinux.org/package/v3.25/community/x86_64/dinit-shutdown
+- Alpine base metapackage: https://pkgs.alpinelinux.org/package/v3.25/main/x86_64/alpine-base
+- Dinit upstream: https://github.com/davmac314/dinit

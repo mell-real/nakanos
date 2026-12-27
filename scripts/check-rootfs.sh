@@ -18,6 +18,8 @@ fail() {
 
 [ -x "$ROOTFS/bin/busybox" ] || fail "BusyBox is missing."
 [ -f "$ROOTFS/etc/dinit.d/boot" ] || fail "Dinit boot target is missing."
+[ -f "$ROOTFS/etc/dinit.d/early-filesystems" ] || fail "Early-filesystems service is missing."
+[ -x "$ROOTFS/etc/dinit.d/early-filesystems.sh" ] || fail "Early-filesystems script is missing or not executable."
 [ -f "$ROOTFS/etc/dinit.d/tty1" ] || fail "TTY1 service is missing."
 [ -L "$ROOTFS/sbin/init" ] || fail "/sbin/init must be a symlink to Dinit."
 [ -x "$ROOTFS/sbin/init" ] || fail "/sbin/init target is not executable."

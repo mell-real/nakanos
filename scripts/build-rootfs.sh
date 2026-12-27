@@ -4,6 +4,7 @@ set -eu
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 BRANCH=${ALPINE_BRANCH:-v3.25}
 ARCH=${ALPINE_ARCH:-x86_64}
+EDITION=${NAKANOS_EDITION:-desktop}
 BUILD_DIR=${BUILD_DIR:-"$PROJECT_DIR/build"}
 ROOTFS="$BUILD_DIR/rootfs"
 OUTPUT="$BUILD_DIR/nakanos-rootfs-$BRANCH-$ARCH.tar.gz"
@@ -19,6 +20,10 @@ fail() {
 command -v apk >/dev/null 2>&1 || fail "apk is required."
 [ "$(apk --print-arch)" = "$ARCH" ] || fail "Host architecture must be $ARCH."
 [ "$BRANCH" = "v3.25" ] || fail "Only v3.25 is enabled until another branch is validated."
+case "$EDITION" in
+    desktop|server) ;;
+    *) fail "NAKANOS_EDITION must be desktop or server." ;;
+esac
 if [ -n "${ROOT_PASSWORD_HASH:-}" ]; then
     case "$ROOT_PASSWORD_HASH" in
         *:*|*\\*|*" "*|*'
@@ -46,6 +51,15 @@ while IFS= read -r package || [ -n "$package" ]; do
     esac
     set -- "$@" "$package"
 done < "$PROJECT_DIR/packages/base.txt"
+
+# Desktop is the default image profile. Server builds opt in explicitly.
+while IFS= read -r package || [ -n "$package" ]; do
+    case "$package" in
+        ""|\#*) continue ;;
+        *[!A-Za-z0-9+_.-]*) fail "Invalid package name in packages/$EDITION.txt: $package" ;;
+    esac
+    set -- "$@" "$package"
+done < "$PROJECT_DIR/packages/$EDITION.txt"
 
 apk --root "$ROOTFS" --initdb --keys-dir /etc/apk/keys \
     --repositories-file "$ROOTFS/etc/apk/repositories" add "$@"
@@ -81,7 +95,7 @@ awk -F: -v hash="$ROOT_HASH" 'BEGIN { OFS = ":" } $1 == "root" { $2 = hash } { p
 mv "$ROOTFS/etc/shadow.nakanos" "$ROOTFS/etc/shadow"
 chmod 600 "$ROOTFS/etc/shadow"
 
-printf 'NakanOS rootfs package set:\n'
+printf 'NakanOS %s rootfs package set:\n' "$EDITION"
 apk --root "$ROOTFS" info -v | sort > "$BUILD_DIR/packages-$BRANCH-$ARCH.txt"
 cat "$BUILD_DIR/packages-$BRANCH-$ARCH.txt"
 

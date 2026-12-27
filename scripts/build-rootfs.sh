@@ -85,7 +85,20 @@ if [ "$EDITION" = "desktop" ]; then
 {
     "logo": {
         "type": "file",
-        "source": "/usr/share/nakanos/fastfetch/naku.ans"
+        "source": "/usr/share/nakanos/fastfetch/naku.ans",
+        "width": 60,
+        "color": {
+            "1": "magenta"
+        },
+        "padding": {
+            "right": 2
+        }
+    },
+    "display": {
+        "color": {
+            "keys": "magenta",
+            "title": "magenta"
+        }
     }
 }
 FASTFETCH_EOF

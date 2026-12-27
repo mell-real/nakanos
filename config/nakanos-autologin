@@ -1,0 +1,3 @@
+#!/bin/sh
+# BusyBox getty invokes this program with no username prompt.
+exec /bin/busybox login -f nakanos

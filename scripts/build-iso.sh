@@ -24,8 +24,9 @@ if [ ! -d "$ROOTFS" ]; then
 fi
 sh "$PROJECT_DIR/scripts/check-rootfs.sh" "$ROOTFS"
 
-# These tools live in the disposable build container, not in the target rootfs.
-apk add --no-cache linux-lts grub grub-bios grub-efi xorriso mtools cpio gzip busybox-static
+# Skip package triggers: grub-probe cannot resolve the Docker overlay filesystem.
+# The kernel image is copied directly; no host initramfs or bootloader install is needed.
+apk add --no-cache --no-scripts linux-lts grub grub-bios grub-efi xorriso mtools cpio gzip busybox-static
 
 [ -s /boot/vmlinuz-lts ] || fail "linux-lts did not provide /boot/vmlinuz-lts."
 [ -s "$ROOTFS_ARCHIVE" ] || fail "The rootfs archive is missing; run the rootfs builder first."

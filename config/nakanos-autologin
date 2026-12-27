@@ -1,6 +1,7 @@
 #!/bin/sh
 # Local-only passwordless login for the disposable RAM-backed NakanOS Live session.
-# Set the runtime hostname before login initializes the user's shell prompt.\n/bin/busybox hostname nakanos
+# Set the runtime hostname before login initializes the user's shell prompt.
+/bin/busybox hostname nakanos
 
 # BusyBox builds may omit automatic MOTD display; show our branded banner explicitly.
 if [ -r /etc/motd ]; then

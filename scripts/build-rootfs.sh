@@ -1,0 +1,77 @@
+#!/bin/sh
+set -eu
+
+PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+BRANCH=${ALPINE_BRANCH:-v3.25}
+ARCH=${ALPINE_ARCH:-x86_64}
+BUILD_DIR=${BUILD_DIR:-"$PROJECT_DIR/build"}
+ROOTFS="$BUILD_DIR/rootfs"
+OUTPUT="$BUILD_DIR/nakanos-rootfs-$BRANCH-$ARCH.tar.gz"
+REPOSITORY_BASE="https://dl-cdn.alpinelinux.org/alpine"
+
+fail() {
+    echo "ERROR: $*" >&2
+    exit 1
+}
+
+[ "$(id -u)" -eq 0 ] || fail "Run this script as root inside Alpine Linux."
+[ -f /etc/alpine-release ] || fail "The build host must be Alpine Linux."
+command -v apk >/dev/null 2>&1 || fail "apk is required."
+[ "$(apk --print-arch)" = "$ARCH" ] || fail "Host architecture must be $ARCH."
+[ "$BRANCH" = "v3.25" ] || fail "Only v3.25 is enabled until another branch is validated."
+[ -n "${ROOT_PASSWORD_HASH:-}" ] || fail "Set ROOT_PASSWORD_HASH to a SHA-512 crypt hash; do not use a plaintext password."
+
+case "$ROOT_PASSWORD_HASH" in
+    *: *|*:*|*\\*|*'
+'*) fail "ROOT_PASSWORD_HASH contains unsupported characters." ;;
+esac
+
+mkdir -p "$BUILD_DIR"
+[ ! -e "$ROOTFS" ] || fail "Remove $ROOTFS before building; the script will not overwrite an existing rootfs."
+mkdir -p "$ROOTFS/etc/apk" "$ROOTFS/etc/dinit.d" "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/run" "$ROOTFS/tmp" "$ROOTFS/root" "$ROOTFS/home"
+chmod 1777 "$ROOTFS/tmp"
+
+cat > "$ROOTFS/etc/apk/repositories" <<EOF
+$REPOSITORY_BASE/$BRANCH/main
+$REPOSITORY_BASE/$BRANCH/community
+EOF
+
+# Do not install alpine-base: its current dependency set pulls OpenRC.
+# Install the lower-level Alpine components and Dinit explicitly instead.
+apk --root "$ROOTFS" --initdb --keys-dir /etc/apk/keys \
+    --repositories-file "$ROOTFS/etc/apk/repositories" add \
+    alpine-baselayout alpine-release apk-tools busybox musl musl-utils \
+    ca-certificates-bundle dinit dinit-shutdown
+
+DINIT_BIN=$(find "$ROOTFS" -type f -name dinit -print -quit)
+[ -n "$DINIT_BIN" ] || fail "The dinit executable was not installed."
+DINIT_REL=${DINIT_BIN#"$ROOTFS"}
+
+mkdir -p "$ROOTFS/sbin"
+rm -f "$ROOTFS/sbin/init"
+ln -s "$DINIT_REL" "$ROOTFS/sbin/init"
+
+install -m 0644 "$PROJECT_DIR/config/dinit/boot" "$ROOTFS/etc/dinit.d/boot"
+install -m 0644 "$PROJECT_DIR/config/dinit/tty1" "$ROOTFS/etc/dinit.d/tty1"
+
+[ -x "$ROOTFS/bin/busybox" ] || fail "BusyBox is missing."
+chroot "$ROOTFS" /bin/busybox --list | grep -qx getty || fail "BusyBox was built without getty."
+chroot "$ROOTFS" /bin/busybox --list | grep -qx login || fail "BusyBox was built without login."
+
+# Configure a user-supplied password hash. No default password is embedded.
+if [ -f "$ROOTFS/etc/shadow" ]; then
+    awk -F: -v hash="$ROOT_PASSWORD_HASH" 'BEGIN { OFS = ":" } $1 == "root" { $2 = hash } { print }' \
+        "$ROOTFS/etc/shadow" > "$ROOTFS/etc/shadow.nakanos"
+    mv "$ROOTFS/etc/shadow.nakanos" "$ROOTFS/etc/shadow"
+else
+    fail "Alpine did not create /etc/shadow; refusing to build a root account with an unknown password state."
+fi
+chmod 600 "$ROOTFS/etc/shadow"
+
+printf 'NakanOS rootfs package set:\n'
+apk --root "$ROOTFS" info -v | sort > "$BUILD_DIR/packages-$BRANCH-$ARCH.txt"
+cat "$BUILD_DIR/packages-$BRANCH-$ARCH.txt"
+
+tar -C "$ROOTFS" --numeric-owner -czf "$OUTPUT" .
+printf '\nRoot filesystem archive created: %s\n' "$OUTPUT"
+printf 'This is a rootfs archive, not a bootable ISO. Kernel, initramfs, and VM boot validation are separate stages.\n'

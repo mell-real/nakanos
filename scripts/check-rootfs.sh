@@ -25,7 +25,7 @@ fail() {
 [ -f "$ROOTFS/etc/dinit.d/ttyS0" ] || fail "Serial console service is missing."
 [ -x "$ROOTFS/usr/local/sbin/nakanos-autologin" ] || fail "Live autologin helper is missing."
 grep -q '^nakanos:' "$ROOTFS/etc/passwd" || fail "Live user nakanos is missing."
-grep -q '^nakanos:!:' "$ROOTFS/etc/shadow" || fail "Live user password must remain locked."
+awk -F: '$1 == "nakanos" && $2 ~ /^[!*]/ { found = 1 } END { exit !found }' "$ROOTFS/etc/shadow" || fail "Live user password must remain locked."
 [ -L "$ROOTFS/sbin/init" ] || fail "/sbin/init must be a symlink to Dinit."
 INIT_TARGET=$(readlink "$ROOTFS/sbin/init")
 case "$INIT_TARGET" in

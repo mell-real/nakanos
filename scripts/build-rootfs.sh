@@ -22,7 +22,7 @@ command -v apk >/dev/null 2>&1 || fail "apk is required."
 [ -n "${ROOT_PASSWORD_HASH:-}" ] || fail "Set ROOT_PASSWORD_HASH to a SHA-512 crypt hash; do not use a plaintext password."
 
 case "$ROOT_PASSWORD_HASH" in
-    *: *|*:*|*\\*|*'
+    *:*|*\\*|*" "*|*'
 '*) fail "ROOT_PASSWORD_HASH contains unsupported characters." ;;
 esac
 
@@ -37,11 +37,18 @@ $REPOSITORY_BASE/$BRANCH/community
 EOF
 
 # Do not install alpine-base: its current dependency set pulls OpenRC.
-# Install the lower-level Alpine components and Dinit explicitly instead.
+# Install lower-level Alpine components and the packages selected in base.txt.
+set -- alpine-baselayout alpine-release apk-tools busybox musl musl-utils ca-certificates-bundle
+while IFS= read -r package || [ -n "$package" ]; do
+    case "$package" in
+        ""|\#*) continue ;;
+        *[!A-Za-z0-9+_.-]*) fail "Invalid package name in packages/base.txt: $package" ;;
+    esac
+    set -- "$@" "$package"
+done < "$PROJECT_DIR/packages/base.txt"
+
 apk --root "$ROOTFS" --initdb --keys-dir /etc/apk/keys \
-    --repositories-file "$ROOTFS/etc/apk/repositories" add \
-    alpine-baselayout alpine-release apk-tools busybox musl musl-utils \
-    ca-certificates-bundle dinit dinit-shutdown
+    --repositories-file "$ROOTFS/etc/apk/repositories" add "$@"
 
 DINIT_BIN=$(find "$ROOTFS" -type f -name dinit -print -quit)
 [ -n "$DINIT_BIN" ] || fail "The dinit executable was not installed."
@@ -59,13 +66,10 @@ chroot "$ROOTFS" /bin/busybox --list | grep -qx getty || fail "BusyBox was built
 chroot "$ROOTFS" /bin/busybox --list | grep -qx login || fail "BusyBox was built without login."
 
 # Configure a user-supplied password hash. No default password is embedded.
-if [ -f "$ROOTFS/etc/shadow" ]; then
-    awk -F: -v hash="$ROOT_PASSWORD_HASH" 'BEGIN { OFS = ":" } $1 == "root" { $2 = hash } { print }' \
-        "$ROOTFS/etc/shadow" > "$ROOTFS/etc/shadow.nakanos"
-    mv "$ROOTFS/etc/shadow.nakanos" "$ROOTFS/etc/shadow"
-else
-    fail "Alpine did not create /etc/shadow; refusing to build a root account with an unknown password state."
-fi
+[ -f "$ROOTFS/etc/shadow" ] || fail "Alpine did not create /etc/shadow."
+awk -F: -v hash="$ROOT_PASSWORD_HASH" 'BEGIN { OFS = ":" } $1 == "root" { $2 = hash } { print }' \
+    "$ROOTFS/etc/shadow" > "$ROOTFS/etc/shadow.nakanos"
+mv "$ROOTFS/etc/shadow.nakanos" "$ROOTFS/etc/shadow"
 chmod 600 "$ROOTFS/etc/shadow"
 
 printf 'NakanOS rootfs package set:\n'

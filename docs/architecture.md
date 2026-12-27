@@ -2,28 +2,32 @@
 
 ## Base system
 
-NakanOS uses Alpine Linux as its upstream base. Alpine repositories and `apk`
-remain the package source and package manager. The initial target architecture is
-x86_64.
+NakanOS uses Alpine Linux v3.25 as its initial upstream base. Alpine repositories
+and `apk` remain the package source and package manager. The initial target
+architecture is x86_64.
 
-The exact Alpine release must be pinned before image builds are considered
-reproducible. Do not silently track `edge` for release images.
+The build uses the stable v3.25 repository branches. Package versions are
+recorded in the generated build inventory; a frozen repository snapshot and
+fully reproducible package resolution remain future work.
 
 ## Init and service management
 
-**dinit is the planned default init and service manager** for both Desktop and
-Server editions. OpenRC is not the target service manager.
+**Dinit is the planned PID 1 and service manager** for both Desktop and Server
+editions. OpenRC is not the target service manager.
 
-Alpine packages dinit in its community repository. Package availability must be
-checked against the selected Alpine release and architecture during each build.
-The image build must explicitly install the dinit runtime and shutdown utilities,
-and must verify which OpenRC packages or scripts are pulled in by Alpine
-metapackages rather than assuming they can be removed safely.
+Alpine provides `dinit` and `dinit-shutdown` in the v3.25 community repository
+for x86_64. The rootfs builder installs these packages explicitly. It avoids
+the `alpine-base` metapackage because its current dependency closure includes
+OpenRC and OpenRC-specific BusyBox packages.
 
-Dinit service definitions are maintained separately from Alpine OpenRC scripts.
-A service is not considered supported until its dependencies, startup order,
-readiness behavior, logging, restart policy, and shutdown behavior have been
-tested on a booted image.
+The current Dinit source set includes:
+- `boot`: the system startup target;
+- `early-filesystems`: mounts procfs, sysfs, devtmpfs, run, devpts, and shared memory;
+- `tty1`: starts a BusyBox console getty.
+
+These service definitions are initial implementation, not yet validated by a
+real VM boot. Service readiness, device handling, logging, networking,
+shutdown, and reboot still need integration tests.
 
 See [dinit-integration.md](dinit-integration.md).
 
@@ -38,40 +42,33 @@ choices remain open.
 ### Server
 
 The Server edition will prioritize remote administration and a small default
-service set. The SSH implementation, network configuration approach, firewall
-defaults, and enabled services remain open.
+service set. SSH implementation, network configuration, firewall defaults,
+and enabled services remain open.
 
 A minimal edition is not currently planned.
 
 ## Package layout
 
-- `packages/base.txt`: packages required by the common NakanOS base.
+- `packages/base.txt`: intentional additions to the shared base.
 - `packages/desktop.txt`: Desktop-specific package selections (to be defined).
 - `packages/server.txt`: Server-specific package selections (to be defined).
 
-The Alpine base already supplies core tools such as `apk` and BusyBox. Package
-manifests should list intentional additions, not duplicate every dependency.
+The rootfs builder installs lower-level Alpine base packages directly. It does
+not install `alpine-base`, because that metapackage currently pulls in OpenRC.
+This avoids bringing in the OpenRC service manager by dependency, but does not
+yet constitute a complete audit of every optional Alpine package.
 
 ## Build strategy
 
-The build process should use maintained Alpine tooling and documented package
-sources. Compare Alpine's supported image-building tools, including `mkimage`,
-before selecting and pinning the ISO workflow.
+The first milestone is an Alpine v3.25 x86_64 rootfs archive. The repository
+contains the builder and validation scripts in `scripts/`.
 
-Builds should be reproducible where practical:
+The next milestones are:
+1. Validate the rootfs and Dinit service graph in QEMU.
+2. Add the kernel, initramfs, and bootloader.
+3. Implement shutdown and reboot integration.
+4. Add separate Desktop and Server package profiles.
+5. Produce and test installable images.
 
-- record the Alpine release, repository branches, and repository URLs;
-- pin build-tool versions and record package selections;
-- separate host build dependencies from target packages;
-- keep edition manifests in version control;
-- validate the image contents and boot it in a virtual machine before publishing.
-
-## Decisions still required
-
-- Exact Alpine release and repository snapshot policy
-- BIOS and UEFI support
-- Desktop environment and graphical stack
-- Server default services and network configuration
-- Installer choice
-- Release and image-signing strategy
-- Upgrade and rollback strategy
+Do not publish an image as bootable until it passes a clean VM boot and
+shutdown/reboot tests.

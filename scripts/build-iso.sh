@@ -65,7 +65,7 @@ fail() {
 "$BB" mount -t devtmpfs devtmpfs /dev || fail "cannot mount devtmpfs"
 "$BB" mount -t proc proc /proc || fail "cannot mount proc"
 "$BB" mount -t sysfs sysfs /sys || fail "cannot mount sysfs"
-"$BB" mount -t tmpfs -o size=512m tmpfs /newroot || fail "cannot create temporary root"
+"$BB" mount -t tmpfs -o size=1g tmpfs /newroot || fail "cannot create temporary root"
 "$BB" tar -xzf /rootfs.tar.gz -C /newroot || fail "cannot unpack NakanOS rootfs"
 
 "$BB" mkdir -p /newroot/dev /newroot/proc /newroot/sys

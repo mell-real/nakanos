@@ -6,6 +6,10 @@ NakanOS targets Alpine Linux v3.25 on x86_64, with Dinit as PID 1 and apk
 as the package manager. The build avoids Alpine's `alpine-base` metapackage
 because its current dependency closure pulls OpenRC-related packages.
 
+## Edition profiles
+
+The rootfs builder defaults to the Desktop edition (`NAKANOS_EDITION=desktop`). This installs the Niri Wayland compositor and its initial supporting tools from Alpine v3.25. To build the Server profile, set `NAKANOS_EDITION=server` when running the builder. Niri is installed as the Desktop default, but graphical login/session startup and the installer are not implemented yet; the current live ISO still starts at the console.
+
 ## Build a live ISO
 
 Use an x86_64 Alpine Linux v3.25 host with network access and root privileges.

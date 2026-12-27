@@ -4,3 +4,4 @@
 type = internal
 depends-ms: early-filesystems
 depends-ms: tty1
+depends-ms: ttyS0

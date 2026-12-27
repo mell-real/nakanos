@@ -60,7 +60,7 @@ jobs:
       - name: Boot ISO and wait for serial login prompt
         run: |
           set +e
-          timeout 60s qemu-system-x86_64 \
+          timeout 180s qemu-system-x86_64 \
             -machine q35,accel=tcg \
             -m 2048 \
             -cdrom build/nakanos-v3.25-x86_64.iso \

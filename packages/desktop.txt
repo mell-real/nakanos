@@ -1,11 +1,24 @@
-# NakanOS Desktop package selections.
-# Niri is the default Wayland compositor for the Desktop edition.
-niri
+# NakanOS Desktop: LXQt on X11 with Openbox.
+# Niri was removed from the default profile because its Wayland session
+# currently fails to initialize the required TTY/seat backend in the live image.
 fastfetch
-niri-portalsconf
-xwayland
+linux-lts
+kmod
 mesa
-seatd
-foot
-fuzzel
-waybar
+mesa-dri-gallium
+dbus
+xorg-server
+xinit
+lxqt-session
+lxqt-panel
+lxqt-runner
+lxqt-globalkeys
+lxqt-config
+lxqt-notificationd
+lxqt-policykit
+lxqt-themes
+pcmanfm-qt
+openbox
+qterminal
+qtermwidget
+xdg-utils

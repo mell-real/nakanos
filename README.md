@@ -2,21 +2,21 @@
 
 NakanOS is an Alpine Linux-based distribution project.
 
-> **Development status:** Experimental. No bootable NakanOS image is available yet. Do not use this project as a daily-driver operating system.
+> **Development status:** Experimental. The project now contains an initial Alpine root-filesystem builder and Dinit boot-service sources. A bootable ISO is not available yet.
 
 ## Project goals
 
 - Use Alpine Linux as the upstream base.
 - Keep `apk` as the system package manager.
-- Use **dinit** as PID 1 and the service manager in the Desktop and Server editions.
-- Maintain separate Desktop and Server package selections.
+- Use **dinit** as PID 1 and the service manager.
+- Provide separate Desktop and Server editions.
 - Target x86_64 first.
-- Build images reproducibly and test boot-critical changes in a virtual machine.
+- Keep builds documented and test boot-critical changes in a virtual machine.
 
 ## Planned editions
 
-- **NakanOS Desktop** — a graphical workstation edition. The desktop environment, display stack, audio stack, and graphical login manager have not yet been selected.
-- **NakanOS Server** — a server-oriented edition with a deliberately small default service set. Networking and remote-administration defaults are still to be selected.
+- **NakanOS Desktop** — graphical workstation edition. The desktop environment and graphical stack are not selected yet.
+- **NakanOS Server** — server-oriented edition. Its default network and remote-administration services are not selected yet.
 
 A separate minimal edition is not currently in scope.
 
@@ -24,35 +24,48 @@ A separate minimal edition is not currently in scope.
 
 | Component | Current decision |
 |---|---|
-| Upstream distribution | Alpine Linux |
+| Upstream distribution | Alpine Linux v3.25 |
 | Package manager | `apk` |
 | Init and service manager | `dinit` |
 | Initial architecture | x86_64 |
 | Editions | Desktop and Server |
 
-OpenRC is not the planned service manager. Alpine packages and dependencies must be audited carefully: NakanOS must not assume that OpenRC service scripts are compatible with dinit, nor remove OpenRC-related packages until the selected Alpine base and package dependency closure have been checked.
+OpenRC is not the planned service manager. The initial rootfs builder avoids Alpine's `alpine-base` metapackage because its current dependency set pulls OpenRC-related packages. Instead, it installs lower-level Alpine base packages and the Dinit packages directly.
 
 ## Repository layout
 
 ```text
 .
 ├── .github/workflows/  # CI checks
-├── docs/               # Architecture and integration notes
+├── config/dinit/       # NakanOS Dinit services and early boot
+├── docs/               # Architecture and build documentation
 ├── packages/           # Base, Desktop, and Server package manifests
-├── scripts/            # Repository validation and build helpers
+├── scripts/            # Rootfs builder and validation
 └── Makefile
 ```
 
-## Current implementation status
+## Build the first root filesystem
 
-The repository currently contains the initial architecture, package manifests, and repository checks. The dinit boot service graph, root filesystem builder, installer, and bootable ISO are **not implemented yet**.
+Run the build on an x86_64 Alpine Linux host as root. Supply a SHA-512 crypt password hash through `ROOT_PASSWORD_HASH`; no default password is embedded.
 
-Start with:
+See [Building NakanOS](docs/building.md) for the exact commands and output paths.
 
-- [Architecture](docs/architecture.md)
-- [dinit integration plan](docs/dinit-integration.md)
+The current build creates a rootfs directory and a compressed rootfs archive. It does **not** yet create a bootable ISO: kernel, initramfs, bootloader, shutdown testing, and QEMU validation are still required.
 
-Do not treat a package manifest as proof that a package is available for every Alpine branch or architecture. The build must pin an Alpine release and verify package availability before producing an image.
+## Development status
+
+Implemented source:
+- Alpine v3.25 x86_64 rootfs assembly script
+- Base package manifest with Dinit and shutdown utilities
+- Dinit boot target, early virtual-filesystem mounts, and first console getty
+- Rootfs validation script and CI shell/repository checks
+
+Not implemented yet:
+- Bootable ISO and installer
+- Validated kernel/initramfs and shutdown/reboot path
+- Desktop and Server package profiles
+- Network, logging, and hardware service integration
+- QEMU boot test and release artifacts
 
 ## License
 

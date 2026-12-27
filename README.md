@@ -2,7 +2,7 @@
 
 NakanOS is an Alpine Linux-based distribution project.
 
-> **Development status:** Experimental. The project now contains an initial Alpine root-filesystem builder and Dinit boot-service sources. A bootable ISO is not available yet.
+ > **Development status:** Experimental. The repository now includes an x86_64 live ISO build pipeline. The image is not considered validated until the QEMU boot job reaches the serial login prompt.
 
 ## Project goals
 
@@ -40,29 +40,35 @@ OpenRC is not the planned service manager. The initial rootfs builder avoids Alp
 ├── config/dinit/       # NakanOS Dinit services and early boot
 ├── docs/               # Architecture and build documentation
 ├── packages/           # Base, Desktop, and Server package manifests
-├── scripts/            # Rootfs builder and validation
+├── scripts/            # Rootfs, ISO builders, and validation
 └── Makefile
 ```
 
-## Build the first root filesystem
+## Build the live ISO
 
-Run the build on an x86_64 Alpine Linux host as root. Supply a SHA-512 crypt password hash through `ROOT_PASSWORD_HASH`; no default password is embedded.
+Run on an x86_64 Alpine Linux host as root:
 
-See [Building NakanOS](docs/building.md) for the exact commands and output paths.
+```sh
+make clean
+make iso
+make check-iso
+```
 
-The current build creates a rootfs directory and a compressed rootfs archive. It does **not** yet create a bootable ISO: kernel, initramfs, bootloader, shutdown testing, and QEMU validation are still required.
+The builder downloads the Alpine `linux-lts` kernel and GRUB BIOS/UEFI components, packages the rootfs into a temporary initramfs, and creates a live ISO. At boot, the initramfs unpacks the rootfs into RAM and starts Dinit as PID 1. See [Building NakanOS](docs/building.md) for details.
 
 ## Development status
 
 Implemented source:
 - Alpine v3.25 x86_64 rootfs assembly script
 - Base package manifest with Dinit and shutdown utilities
-- Dinit boot target, early virtual-filesystem mounts, and first console getty
+- Dinit boot target, early virtual-filesystem mounts, and VT/serial console gettys
+- x86_64 Linux LTS kernel and GRUB BIOS/UEFI live ISO builder
+- QEMU serial-console boot test in CI
 - Rootfs validation script and CI shell/repository checks
 
 Not implemented yet:
-- Bootable ISO and installer
-- Validated kernel/initramfs and shutdown/reboot path
+- Installer and persistent disk installation
+- Shutdown/reboot integration and hardware coverage
 - Desktop and Server package profiles
 - Network, logging, and hardware service integration
 - QEMU boot test and release artifacts

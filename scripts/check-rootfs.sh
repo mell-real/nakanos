@@ -35,6 +35,8 @@ esac
 [ -x "$INIT_FILE" ] || fail "/sbin/init target is not executable inside the rootfs."
 [ -f "$ROOTFS/lib/apk/db/installed" ] || fail "APK package database is missing."
 [ -s "$ROOTFS/etc/motd" ] || fail "NakanOS MOTD is missing."
+grep -q '/bin/busybox hostname nakanos' "$ROOTFS/usr/local/sbin/nakanos-autologin" || fail "Live autologin must set the NakanOS hostname."
+grep -q 'cat /etc/motd' "$ROOTFS/usr/local/sbin/nakanos-autologin" || fail "Live autologin must display the NakanOS MOTD."
 grep -q '^PRETTY_NAME="NakanOS"
 
 if grep -Eq '^P:(openrc|busybox-openrc|busybox-mdev-openrc)$' "$ROOTFS/lib/apk/db/installed"; then

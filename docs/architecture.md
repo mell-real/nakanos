@@ -23,11 +23,14 @@ OpenRC and OpenRC-specific BusyBox packages.
 The current Dinit source set includes:
 - `boot`: the system startup target;
 - `early-filesystems`: mounts procfs, sysfs, devtmpfs, run, devpts, and shared memory;
-- `tty1`: starts a BusyBox console getty.
+- `tty1`: starts a BusyBox virtual-console getty;
+- `ttyS0`: starts a BusyBox serial-console getty for headless systems and VM testing.
 
-These service definitions are initial implementation, not yet validated by a
-real VM boot. Service readiness, device handling, logging, networking,
-shutdown, and reboot still need integration tests.
+The repository includes a live ISO pipeline using the Alpine Linux LTS kernel,
+a custom RAM-root initramfs, and GRUB for BIOS/UEFI. The initramfs unpacks the
+rootfs into tmpfs and then executes Dinit. QEMU serial-console boot validation
+is wired into CI; physical hardware, shutdown/reboot, service readiness,
+networking, and graphics still need integration tests.
 
 See [dinit-integration.md](dinit-integration.md).
 
@@ -60,15 +63,15 @@ yet constitute a complete audit of every optional Alpine package.
 
 ## Build strategy
 
-The first milestone is an Alpine v3.25 x86_64 rootfs archive. The repository
-contains the builder and validation scripts in `scripts/`.
+The initial rootfs and live ISO builders are in `scripts/`. The ISO is a live,
+RAM-backed environment; it is not an installer and does not provide persistent
+installation yet.
 
 The next milestones are:
-1. Validate the rootfs and Dinit service graph in QEMU.
-2. Add the kernel, initramfs, and bootloader.
-3. Implement shutdown and reboot integration.
-4. Add separate Desktop and Server package profiles.
-5. Produce and test installable images.
+1. Complete QEMU and real-hardware boot validation.
+2. Implement shutdown and reboot integration.
+3. Add separate Desktop and Server package profiles.
+4. Add persistent installation and storage setup.
 
 Do not publish an image as bootable until it passes a clean VM boot and
 shutdown/reboot tests.

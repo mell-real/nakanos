@@ -1,0 +1,4 @@
+# Serial console for virtual machines and headless systems.
+type = process
+command = /bin/busybox getty 38400 ttyS0 vt100
+restart = true

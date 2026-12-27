@@ -13,9 +13,7 @@ The rootfs builder defaults to the Desktop edition (`NAKANOS_EDITION=desktop`). 
 ## Build a live ISO
 
 Use an x86_64 Alpine Linux v3.25 host with network access and root privileges.
-The builder installs build-only tools (Linux LTS, GRUB, xorriso, mtools, cpio,
-and static BusyBox) in the build environment; these tools are not added to the
-target rootfs.
+The builder installs GRUB, xorriso, mtools, cpio, and static BusyBox in the build environment. The Desktop profile also includes the matching Linux LTS package and modules in the target rootfs so graphics drivers can be loaded.
 
 ```sh
 make clean

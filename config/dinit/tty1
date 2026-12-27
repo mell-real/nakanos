@@ -1,6 +1,7 @@
-# First virtual console.
-# BusyBox supplies the getty applet in the base package set.
+# First virtual console: start a passwordless live session for the dedicated user.
+# The account is locked for password authentication; login -f is only used by this
+# local console getty in the RAM-backed live environment.
 
 type = process
-command = /bin/busybox getty 38400 tty1 linux
+command = /bin/busybox getty -n -l /usr/local/sbin/nakanos-autologin 38400 tty1 linux
 restart = true

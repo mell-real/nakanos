@@ -6,9 +6,14 @@ README.md
 Makefile
 docs/architecture.md
 docs/dinit-integration.md
+docs/building.md
 packages/base.txt
 packages/desktop.txt
 packages/server.txt
+config/dinit/boot
+config/dinit/tty1
+scripts/build-rootfs.sh
+scripts/check-rootfs.sh
 "
 
 for file in $required_files; do
@@ -18,14 +23,16 @@ for file in $required_files; do
     fi
 done
 
-if ! grep -Eq '^[[:space:]]*dinit[[:space:]]*$' packages/base.txt; then
-    printf 'packages/base.txt must include dinit.\n' >&2
+for package in dinit dinit-shutdown; do
+    if ! grep -Eq "^[[:space:]]*$package[[:space:]]*$" packages/base.txt; then
+        printf 'packages/base.txt must include %s.\n' "$package" >&2
+        exit 1
+    fi
+done
+
+if grep -Eq '^[[:space:]]*alpine-base[[:space:]]*$' packages/base.txt; then
+    printf 'Do not add alpine-base: its current dependency closure pulls OpenRC.\n' >&2
     exit 1
 fi
 
-if ! grep -Eq '^[[:space:]]*dinit-shutdown[[:space:]]*$' packages/base.txt; then
-    printf 'packages/base.txt must include dinit-shutdown.\n' >&2
-    exit 1
-fi
-
-printf 'Repository structure and base init package manifest look OK.\n'
+printf 'NakanOS source tree and package manifest look OK.\n'

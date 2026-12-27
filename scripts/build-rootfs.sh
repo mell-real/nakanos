@@ -67,12 +67,25 @@ install -m 0644 "$PROJECT_DIR/config/dinit/tty1" "$ROOTFS/etc/dinit.d/tty1"
 chroot "$ROOTFS" /bin/busybox --list | grep -qx getty || fail "BusyBox was built without getty."
 chroot "$ROOTFS" /bin/busybox --list | grep -qx login || fail "BusyBox was built without login."
 
-# Configure a user-supplied password hash. No default password is embedded.
+# Never embed a default password. CI leaves root locked; local builds may
+# provide a SHA-512 crypt hash explicitly.
 [ -f "$ROOTFS/etc/shadow" ] || fail "Alpine did not create /etc/shadow."
 grep -q '^root:' "$ROOTFS/etc/shadow" || fail "The root account is missing from /etc/shadow."
-awk -F: -v hash="$ROOT_PASSWORD_HASH" 'BEGIN { OFS = ":" } $1 == "root" { $2 = hash } { print }' \
-    "$ROOTFS/etc/shadow" > "$ROOTFS/etc/shadow.nakanos"
-mv "$ROOTFS/etc/shadow.nakanos" "$ROOTFS/etc/shadow"
+if [ -n "${ROOT_PASSWORD_HASH:-}" ]; then
+    case "$ROOT_PASSWORD_HASH" in
+        *:*|*\\*|*" "*|*'
+'*) fail "ROOT_PASSWORD_HASH contains unsupported characters." ;;
+    esac
+    awk -F: -v hash="$ROOT_PASSWORD_HASH" 'BEGIN { OFS = ":" } $1 == "root" { $2 = hash } { print }' \
+        "$ROOTFS/etc/shadow" > "$ROOTFS/etc/shadow.nakanos"
+    mv "$ROOTFS/etc/shadow.nakanos" "$ROOTFS/etc/shadow"
+else
+    ROOT_HASH=$(awk -F: '$1 == "root" { print $2 }' "$ROOTFS/etc/shadow")
+    case "$ROOT_HASH" in
+        '!'*|'*') ;;
+        *) fail "Root is not locked. Supply ROOT_PASSWORD_HASH or investigate the base package defaults." ;;
+    esac
+fi
 chmod 600 "$ROOTFS/etc/shadow"
 
 printf 'NakanOS rootfs package set:\n'

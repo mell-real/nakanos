@@ -12,6 +12,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Check shell scripts
         run: |
-          sh -n scripts/check-repository.sh
-      - name: Check repository structure
+          find scripts -type f -name '*.sh' -print0 | xargs -0 -r -n1 sh -n
+      - name: Check repository structure and manifests
         run: make check

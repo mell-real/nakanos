@@ -67,19 +67,19 @@ jobs:
             -display none \
             -serial stdio \
             -monitor none \
-            -no-reboot > build/qemu-serial.log 2>&1
+            -no-reboot > /tmp/nakanos-qemu-serial.log 2>&1
           status=$?
           set -e
           if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
-            cat build/qemu-serial.log
+            cat /tmp/nakanos-qemu-serial.log
             exit "$status"
           fi
-          if ! grep -Eqi 'login:' build/qemu-serial.log; then
-            cat build/qemu-serial.log
+          if ! grep -Eqi 'login:' /tmp/nakanos-qemu-serial.log; then
+            cat /tmp/nakanos-qemu-serial.log
             echo "QEMU did not reach the NakanOS serial login prompt."
             exit 1
           fi
-          cat build/qemu-serial.log
+          cat /tmp/nakanos-qemu-serial.log
       - name: Publish ISO artifact
         uses: actions/upload-artifact@v4
         with:

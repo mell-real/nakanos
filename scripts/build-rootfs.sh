@@ -19,12 +19,12 @@ fail() {
 command -v apk >/dev/null 2>&1 || fail "apk is required."
 [ "$(apk --print-arch)" = "$ARCH" ] || fail "Host architecture must be $ARCH."
 [ "$BRANCH" = "v3.25" ] || fail "Only v3.25 is enabled until another branch is validated."
-[ -n "${ROOT_PASSWORD_HASH:-}" ] || fail "Set ROOT_PASSWORD_HASH to a SHA-512 crypt hash; do not use a plaintext password."
-
-case "$ROOT_PASSWORD_HASH" in
-    *:*|*\\*|*" "*|*'
+if [ -n "${ROOT_PASSWORD_HASH:-}" ]; then
+    case "$ROOT_PASSWORD_HASH" in
+        *:*|*\\*|*" "*|*'
 '*) fail "ROOT_PASSWORD_HASH contains unsupported characters." ;;
-esac
+    esac
+fi
 
 mkdir -p "$BUILD_DIR"
 [ ! -e "$ROOTFS" ] || fail "Remove $ROOTFS before building; the script will not overwrite an existing rootfs."

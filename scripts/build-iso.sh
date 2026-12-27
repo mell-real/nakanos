@@ -97,7 +97,66 @@ chmod 0755 "$INITRD/init"
 gzip -9 -c "$BUILD_DIR/initramfs.cpio" > "$INITRAMFS"
 gzip -t "$INITRAMFS" || fail "The initramfs gzip stream is corrupt."
 cpio -it < "$BUILD_DIR/initramfs.cpio" > "$BUILD_DIR/initramfs.contents" 2>/dev/null
-grep -qx './init' "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain ./init."
+grep -Eq '^\\./init$|^init
+grep -Eq '^\\./rootfs\\.tar\\.gz$|^rootfs\\.tar\\.gz
+
+cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'GRUB_EOF'
+set default=0
+set timeout=5
+
+menuentry "NakanOS v3.25 (Live)" {
+    linux /boot/vmlinuz-lts noapic rdinit=/init earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8 initcall_debug
+    initrd /boot/initramfs-nakanos
+}
+GRUB_EOF
+
+grub-mkrescue -o "$ISO" "$ISO_ROOT"
+[ -s "$ISO" ] || fail "GRUB did not create the ISO image."
+xorriso -indev "$ISO" -report_el_torito as_mkisofs 2>&1 | grep -q 'El Torito' || fail "ISO boot catalog validation failed."
+
+printf '\nNakanOS ISO created: %s\n' "$ISO"
+printf 'The ISO boots a live rootfs from RAM and starts Dinit as PID 1.\n'
+printf 'BIOS and UEFI boot entries are provided by GRUB.\n'
+ "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain init."
+grep -qx './rootfs.tar.gz' "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain ./rootfs.tar.gz."
+
+cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'GRUB_EOF'
+set default=0
+set timeout=5
+
+menuentry "NakanOS v3.25 (Live)" {
+    linux /boot/vmlinuz-lts noapic rdinit=/init earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8 initcall_debug
+    initrd /boot/initramfs-nakanos
+}
+GRUB_EOF
+
+grub-mkrescue -o "$ISO" "$ISO_ROOT"
+[ -s "$ISO" ] || fail "GRUB did not create the ISO image."
+xorriso -indev "$ISO" -report_el_torito as_mkisofs 2>&1 | grep -q 'El Torito' || fail "ISO boot catalog validation failed."
+
+printf '\nNakanOS ISO created: %s\n' "$ISO"
+printf 'The ISO boots a live rootfs from RAM and starts Dinit as PID 1.\n'
+printf 'BIOS and UEFI boot entries are provided by GRUB.\n'
+ "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain rootfs.tar.gz."
+
+cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'GRUB_EOF'
+set default=0
+set timeout=5
+
+menuentry "NakanOS v3.25 (Live)" {
+    linux /boot/vmlinuz-lts noapic rdinit=/init earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8 initcall_debug
+    initrd /boot/initramfs-nakanos
+}
+GRUB_EOF
+
+grub-mkrescue -o "$ISO" "$ISO_ROOT"
+[ -s "$ISO" ] || fail "GRUB did not create the ISO image."
+xorriso -indev "$ISO" -report_el_torito as_mkisofs 2>&1 | grep -q 'El Torito' || fail "ISO boot catalog validation failed."
+
+printf '\nNakanOS ISO created: %s\n' "$ISO"
+printf 'The ISO boots a live rootfs from RAM and starts Dinit as PID 1.\n'
+printf 'BIOS and UEFI boot entries are provided by GRUB.\n'
+ "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain init."
 grep -qx './rootfs.tar.gz' "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain ./rootfs.tar.gz."
 
 cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'GRUB_EOF'

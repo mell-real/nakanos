@@ -59,6 +59,8 @@ rm -f "$ROOTFS/sbin/init"
 ln -s "$DINIT_REL" "$ROOTFS/sbin/init"
 
 install -m 0644 "$PROJECT_DIR/config/dinit/boot" "$ROOTFS/etc/dinit.d/boot"
+install -m 0644 "$PROJECT_DIR/config/dinit/early-filesystems" "$ROOTFS/etc/dinit.d/early-filesystems"
+install -m 0755 "$PROJECT_DIR/config/dinit/early-filesystems.sh" "$ROOTFS/etc/dinit.d/early-filesystems.sh"
 install -m 0644 "$PROJECT_DIR/config/dinit/tty1" "$ROOTFS/etc/dinit.d/tty1"
 
 [ -x "$ROOTFS/bin/busybox" ] || fail "BusyBox is missing."
@@ -67,6 +69,7 @@ chroot "$ROOTFS" /bin/busybox --list | grep -qx login || fail "BusyBox was built
 
 # Configure a user-supplied password hash. No default password is embedded.
 [ -f "$ROOTFS/etc/shadow" ] || fail "Alpine did not create /etc/shadow."
+grep -q '^root:' "$ROOTFS/etc/shadow" || fail "The root account is missing from /etc/shadow."
 awk -F: -v hash="$ROOT_PASSWORD_HASH" 'BEGIN { OFS = ":" } $1 == "root" { $2 = hash } { print }' \
     "$ROOTFS/etc/shadow" > "$ROOTFS/etc/shadow.nakanos"
 mv "$ROOTFS/etc/shadow.nakanos" "$ROOTFS/etc/shadow"

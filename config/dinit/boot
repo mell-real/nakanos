@@ -1,0 +1,5 @@
+# NakanOS system startup target.
+# Dinit starts the service named "boot" when running as PID 1.
+
+type = internal
+depends-ms: tty1

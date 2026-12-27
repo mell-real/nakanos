@@ -109,6 +109,24 @@ install -m 0755 "$PROJECT_DIR/config/dinit/early-filesystems.sh" "$ROOTFS/etc/di
 install -m 0644 "$PROJECT_DIR/config/dinit/tty1" "$ROOTFS/etc/dinit.d/tty1"
 install -m 0644 "$PROJECT_DIR/config/dinit/ttyS0" "$ROOTFS/etc/dinit.d/ttyS0"
 
+if [ "$EDITION" = "desktop" ]; then
+    # Load the virtual GPU in QEMU and AMDGPU on supported physical hardware.
+    cat > "$ROOTFS/usr/local/sbin/nakanos-load-graphics" <<'GRAPHICS_EOF'
+#!/bin/sh
+/sbin/modprobe virtio_gpu 2>/dev/null || true
+/sbin/modprobe amdgpu 2>/dev/null || true
+exit 0
+GRAPHICS_EOF
+    chmod 0755 "$ROOTFS/usr/local/sbin/nakanos-load-graphics"
+    cat > "$ROOTFS/etc/dinit.d/graphics-modules" <<'GRAPHICS_SERVICE_EOF'
+# Load available DRM drivers before the graphical session is started.
+type = process
+command = /usr/local/sbin/nakanos-load-graphics
+restart = false
+GRAPHICS_SERVICE_EOF
+fi
+
+
 # Dedicated live account. Password auth is locked; tty1 uses a local getty
 # helper to enter this account in the disposable RAM-backed live environment.
 # Create the live account inside the target rootfs, not on the build host.

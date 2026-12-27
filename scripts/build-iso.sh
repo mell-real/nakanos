@@ -35,6 +35,12 @@ BUSYBOX=$(command -v busybox.static || true)
 
 rm -rf "$ISO_ROOT" "$INITRD"
 mkdir -p "$ISO_ROOT/boot/grub" "$INITRD/bin" "$INITRD/dev" "$INITRD/proc" "$INITRD/sys" "$INITRD/newroot"
+mknod -m 600 "$INITRD/dev/console" c 5 1
+mknod -m 666 "$INITRD/dev/null" c 1 3
+
+"$BUSYBOX" --list | grep -qx switch_root || fail "The static BusyBox build lacks switch_root."
+"$BUSYBOX" --list | grep -qx tar || fail "The static BusyBox build lacks tar."
+"$BUSYBOX" --list | grep -qx mount || fail "The static BusyBox build lacks mount."
 
 cp /boot/vmlinuz-lts "$ISO_ROOT/boot/vmlinuz-lts"
 cp "$BUSYBOX" "$INITRD/bin/busybox"

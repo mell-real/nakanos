@@ -86,7 +86,7 @@ cat > "$ROOTFS/etc/motd" <<'MOTD_EOF'
 Welcome to NakanOS Live.
 Your system is ready.
 
-Run 'fastfetch' to view system information.
+Run 'startx' to launch the LXQt desktop, or 'fastfetch' to view system information.
 MOTD_EOF
 
 cat > "$ROOTFS/etc/issue" <<'ISSUE_EOF'
@@ -117,6 +117,16 @@ chroot "$ROOTFS" /usr/sbin/adduser -D -h /home/nakanos -s /bin/ash nakanos
 mkdir -p "$ROOTFS/usr/local/sbin"
 install -m 0755 "$PROJECT_DIR/config/nakanos-autologin" "$ROOTFS/usr/local/sbin/nakanos-autologin"
 chroot "$ROOTFS" /bin/chown -R nakanos:nakanos /home/nakanos
+
+if [ "$EDITION" = "desktop" ]; then
+    # Start LXQt through startx; use a per-user session file instead of a display manager.
+    cat > "$ROOTFS/home/nakanos/.xinitrc" <<'XINITRC_EOF'
+#!/bin/sh
+exec dbus-run-session startlxqt
+XINITRC_EOF
+    chmod 0755 "$ROOTFS/home/nakanos/.xinitrc"
+    chroot "$ROOTFS" /bin/chown nakanos:nakanos /home/nakanos/.xinitrc
+fi
 
 if [ "$EDITION" = "desktop" ]; then
     mkdir -p "$ROOTFS/usr/share/nakanos/fastfetch" "$ROOTFS/etc/fastfetch"

@@ -38,9 +38,7 @@ See [dinit-integration.md](dinit-integration.md).
 
 ### Desktop
 
-The Desktop edition will include a graphical session. Desktop environment,
-display server/protocol, display manager, audio stack, and network management
-choices remain open.
+The Desktop profile uses LXQt on X11 with Openbox as its window manager. X.Org and xinit provide the graphical session; the live user starts it manually with `startx`. A display manager and automatic graphical login are not included yet.
 
 ### Server
 

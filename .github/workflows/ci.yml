@@ -38,3 +38,52 @@ jobs:
             build/packages-v3.25-x86_64.txt
           if-no-files-found: error
           retention-days: 14
+
+  iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build BIOS/UEFI ISO
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            -e BUILD_DIR=/src/build \
+            alpine:3.25 \
+            sh -ec 'sh scripts/build-rootfs.sh && sh scripts/check-rootfs.sh build/rootfs && sh scripts/build-iso.sh && sh scripts/check-iso.sh build/nakanos-v3.25-x86_64.iso'
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86
+      - name: Boot ISO and wait for serial login prompt
+        run: |
+          set +e
+          timeout 60s qemu-system-x86_64 \
+            -machine accel=tcg \
+            -m 1024 \
+            -cdrom build/nakanos-v3.25-x86_64.iso \
+            -boot d \
+            -display none \
+            -serial stdio \
+            -monitor none \
+            -no-reboot > build/qemu-serial.log 2>&1
+          status=$?
+          set -e
+          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
+            cat build/qemu-serial.log
+            exit "$status"
+          fi
+          if ! grep -Eqi 'login:' build/qemu-serial.log; then
+            cat build/qemu-serial.log
+            echo "QEMU did not reach the NakanOS serial login prompt."
+            exit 1
+          fi
+          cat build/qemu-serial.log
+      - name: Publish ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nakanos-iso-v3.25-x86_64
+          path: build/nakanos-v3.25-x86_64.iso
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,2 @@
+# NakanOS Server package selections.
+# TODO: choose and validate the default network and remote-administration services.

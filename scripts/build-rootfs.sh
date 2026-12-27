@@ -110,6 +110,7 @@ install -m 0644 "$PROJECT_DIR/config/dinit/tty1" "$ROOTFS/etc/dinit.d/tty1"
 install -m 0644 "$PROJECT_DIR/config/dinit/ttyS0" "$ROOTFS/etc/dinit.d/ttyS0"
 
 if [ "$EDITION" = "desktop" ]; then
+    mkdir -p "$ROOTFS/usr/local/sbin"
     # Load the virtual GPU in QEMU and AMDGPU on supported physical hardware.
     cat > "$ROOTFS/usr/local/sbin/nakanos-load-graphics" <<'GRAPHICS_EOF'
 #!/bin/sh

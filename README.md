@@ -69,9 +69,9 @@ Implemented source:
 Not implemented yet:
 - Installer and persistent disk installation
 - Shutdown/reboot integration and hardware coverage
-- Installer and graphical login/session startup (Niri is installed in the Desktop profile, but not launched automatically yet)
+- Graphical login/session startup (Niri is installed in the Desktop profile, but not launched automatically yet)
 - Network, logging, and hardware service integration
-- Installer, persistent disk installation, and release process
+- Persistent disk installation and release process
 
 ## License
 

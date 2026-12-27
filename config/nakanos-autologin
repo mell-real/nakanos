@@ -1,3 +1,10 @@
 #!/bin/sh
-# BusyBox getty invokes this program with no username prompt.
+# Local-only passwordless login for the disposable RAM-backed NakanOS Live session.
+# Set the runtime hostname before login initializes the user's shell prompt.\n/bin/busybox hostname nakanos
+
+# BusyBox builds may omit automatic MOTD display; show our branded banner explicitly.
+if [ -r /etc/motd ]; then
+    cat /etc/motd
+fi
+
 exec /bin/busybox login -f nakanos

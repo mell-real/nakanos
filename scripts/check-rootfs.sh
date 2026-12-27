@@ -51,11 +51,11 @@ if [ "$EDITION" = "desktop" ]; then
     grep -q '^P:fastfetch$' "$ROOTFS/lib/apk/db/installed" || fail "Fastfetch package is not recorded as installed."
     [ -s "$ROOTFS/usr/share/nakanos/fastfetch/naku.ans" ] || fail "Naku Fastfetch logo is missing."
     [ -s "$ROOTFS/etc/fastfetch/config.jsonc" ] || fail "NakanOS Fastfetch config is missing."
+    grep -q 'Based on Alpine Linux' "$ROOTFS/etc/fastfetch/config.jsonc" || fail "Fastfetch must identify Alpine as the technical base."
 fi
 
 echo "NakanOS rootfs checks passed."
  "$ROOTFS/etc/os-release" || fail "NakanOS os-release identity is missing."
-grep -q 'Based on Alpine Linux' "$ROOTFS/etc/fastfetch/config.jsonc" || fail "Fastfetch must identify Alpine as the technical base."
 
 if grep -Eq '^P:(openrc|busybox-openrc|busybox-mdev-openrc)$' "$ROOTFS/lib/apk/db/installed"; then
     fail "OpenRC package detected in the NakanOS base rootfs."

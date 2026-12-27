@@ -1,0 +1,6 @@
+# First virtual console.
+# BusyBox supplies the getty applet in the base package set.
+
+type = process
+command = /bin/busybox getty 38400 tty1 linux
+restart = true

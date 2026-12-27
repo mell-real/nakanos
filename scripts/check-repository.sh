@@ -29,10 +29,12 @@ for file in $required_files; do
     fi
 done
 
-if ! grep -Eq '^[[:space:]]*fastfetch[[:space:]]*
-    printf 'packages/desktop.txt must include Niri as the default compositor.\n' >&2
-    exit 1
-fi
+for package in niri fastfetch; do
+    if ! grep -Eq "^[[:space:]]*$package[[:space:]]*$" packages/desktop.txt; then
+        printf 'packages/desktop.txt must include %s.\n' "$package" >&2
+        exit 1
+    fi
+done
 
 for package in dinit dinit-shutdown; do
     if ! grep -Eq "^[[:space:]]*$package[[:space:]]*$" packages/base.txt; then
@@ -42,50 +44,7 @@ for package in dinit dinit-shutdown; do
 done
 
 if grep -Eq '^[[:space:]]*alpine-base[[:space:]]*$' packages/base.txt; then
-    printf 'Do not add alpine-base: its current dependency closure pulls OpenRC.\n' >&2
-    exit 1
-fi
-
-sh -n scripts/build-rootfs.sh scripts/build-iso.sh scripts/check-iso.sh scripts/check-rootfs.sh config/dinit/early-filesystems.sh
-printf 'NakanOS source tree, package manifests, and shell syntax look OK.\n'
- packages/desktop.txt; then
-    printf 'packages/desktop.txt must include Fastfetch.\\n' >&2
-    exit 1
-fi
-
-if ! grep -Eq '^[[:space:]]*niri[[:space:]]*
-    printf 'packages/desktop.txt must include Niri as the default compositor.\n' >&2
-    exit 1
-fi
-
-for package in dinit dinit-shutdown; do
-    if ! grep -Eq "^[[:space:]]*$package[[:space:]]*$" packages/base.txt; then
-        printf 'packages/base.txt must include %s.\n' "$package" >&2
-        exit 1
-    fi
-done
-
-if grep -Eq '^[[:space:]]*alpine-base[[:space:]]*$' packages/base.txt; then
-    printf 'Do not add alpine-base: its current dependency closure pulls OpenRC.\n' >&2
-    exit 1
-fi
-
-sh -n scripts/build-rootfs.sh scripts/build-iso.sh scripts/check-iso.sh scripts/check-rootfs.sh config/dinit/early-filesystems.sh
-printf 'NakanOS source tree, package manifests, and shell syntax look OK.\n'
- packages/desktop.txt; then
-    printf 'packages/desktop.txt must include Niri as the default compositor.\n' >&2
-    exit 1
-fi
-
-for package in dinit dinit-shutdown; do
-    if ! grep -Eq "^[[:space:]]*$package[[:space:]]*$" packages/base.txt; then
-        printf 'packages/base.txt must include %s.\n' "$package" >&2
-        exit 1
-    fi
-done
-
-if grep -Eq '^[[:space:]]*alpine-base[[:space:]]*$' packages/base.txt; then
-    printf 'Do not add alpine-base: its current dependency closure pulls OpenRC.\n' >&2
+    printf 'Do not add alpine-base: its current dependency set pulls OpenRC.\n' >&2
     exit 1
 fi
 

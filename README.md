@@ -54,7 +54,7 @@ make iso
 make check-iso
 ```
 
-The rootfs builder defaults to the Desktop profile (`NAKANOS_EDITION=desktop`), which installs Niri and its initial Wayland tools. Use `NAKANOS_EDITION=server` to select the Server profile. The installer and graphical login/session startup are not implemented yet, so the live ISO still boots to a console. The builder downloads the Alpine `linux-lts` kernel and GRUB BIOS/UEFI components, packages the rootfs into a temporary initramfs, and creates a live ISO. At boot, the initramfs unpacks the rootfs into RAM and starts Dinit as PID 1. See [Building NakanOS](docs/building.md) for details.
+The rootfs builder defaults to the Desktop profile (`NAKANOS_EDITION=desktop`), which installs Niri, Fastfetch, and the Naku terminal logo at `/usr/share/nakanos/fastfetch/naku.ans`. Fastfetch uses the NakanOS logo configuration by default. Use `NAKANOS_EDITION=server` to select the Server profile. The installer and graphical login/session startup are not implemented yet, so the live ISO still boots to a console. The GRUB kernel command line includes `noapic` as a compatibility workaround for the QEMU IO-APIC timer panic. The builder downloads the Alpine `linux-lts` kernel and GRUB BIOS/UEFI components, packages the rootfs into a temporary initramfs, and creates a live ISO. At boot, the initramfs unpacks the rootfs into RAM and starts Dinit as PID 1. See [Building NakanOS](docs/building.md) for details.
 
 ## Development status
 
@@ -65,6 +65,8 @@ Implemented source:
 - x86_64 Linux LTS kernel and GRUB BIOS/UEFI live ISO builder
 - QEMU serial-console boot test in CI
 - Rootfs validation script and CI shell/repository checks
+- Naku ANSI Fastfetch artwork and default Desktop configuration
+- QEMU IO-APIC timer workaround (`noapic`) in the live ISO boot entry
 
 Not implemented yet:
 - Installer and persistent disk installation

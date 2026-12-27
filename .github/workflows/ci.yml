@@ -12,6 +12,29 @@ jobs:
         uses: actions/checkout@v4
       - name: Check shell scripts
         run: |
-          find scripts -type f -name '*.sh' -print0 | xargs -0 -r -n1 sh -n
+          find scripts config -type f -name '*.sh' -print0 | xargs -0 -r -n1 sh -n
       - name: Check repository structure and manifests
         run: make check
+
+  rootfs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build and validate Alpine rootfs
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            -e BUILD_DIR=/src/build \
+            alpine:3.25 \
+            sh -ec 'sh scripts/build-rootfs.sh && sh scripts/check-rootfs.sh build/rootfs'
+      - name: Publish rootfs build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nakanos-rootfs-v3.25-x86_64
+          path: |
+            build/nakanos-rootfs-v3.25-x86_64.tar.gz
+            build/packages-v3.25-x86_64.txt
+          if-no-files-found: error
+          retention-days: 14

@@ -2,7 +2,7 @@
 
 NakanOS is an Alpine Linux-based distribution project.
 
- > **Development status:** Experimental. The repository now includes an x86_64 live ISO build pipeline. The image is not considered validated until the QEMU boot job reaches the serial login prompt.
+**Development status:** Experimental. The repository now includes an x86_64 live ISO build pipeline. The image is not considered validated until the QEMU boot job reaches the serial login prompt.
 
 ## Project goals
 
@@ -71,7 +71,7 @@ Not implemented yet:
 - Shutdown/reboot integration and hardware coverage
 - Desktop and Server package profiles
 - Network, logging, and hardware service integration
-- QEMU boot test and release artifacts
+- Installer, persistent disk installation, and release process
 
 ## License
 

@@ -47,8 +47,40 @@ grep -q '^P:dinit$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit package is not
 grep -q '^P:dinit-shutdown$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit shutdown utilities are missing."
 
 if [ "$EDITION" = "desktop" ]; then
-    [ -x "$ROOTFS/usr/bin/niri" ] || fail "Niri compositor is missing from the Desktop rootfs."
-    grep -q '^P:niri$' "$ROOTFS/lib/apk/db/installed" || fail "Niri package is not recorded as installed."
+    [ -x "$ROOTFS/usr/bin/startx" ] || fail "X11 startx command is missing from the Desktop rootfs."
+    [ -x "$ROOTFS/usr/bin/startlxqt" ] || fail "LXQt session launcher is missing from the Desktop rootfs."
+    [ -x "$ROOTFS/usr/bin/openbox" ] || fail "Openbox window manager is missing from the Desktop rootfs."
+    [ -s "$ROOTFS/home/nakanos/.xinitrc" ] || fail "LXQt X11 session file is missing."
+    grep -q '^P:linux-lts
+    [ -x "$ROOTFS/usr/bin/fastfetch" ] || fail "Fastfetch is missing from the Desktop rootfs."
+    grep -q '^P:fastfetch$' "$ROOTFS/lib/apk/db/installed" || fail "Fastfetch package is not recorded as installed."
+    [ -s "$ROOTFS/usr/share/nakanos/fastfetch/naku.ans" ] || fail "Naku Fastfetch logo is missing."
+    [ -s "$ROOTFS/etc/fastfetch/config.jsonc" ] || fail "NakanOS Fastfetch config is missing."
+    grep -q 'Based on Alpine Linux' "$ROOTFS/etc/fastfetch/config.jsonc" || fail "Fastfetch must identify Alpine as the technical base."
+fi
+
+echo "NakanOS rootfs checks passed."
+ "$ROOTFS/lib/apk/db/installed" || fail "Linux LTS modules are missing from the Desktop rootfs."
+    grep -q '^P:xorg-server
+    [ -x "$ROOTFS/usr/bin/fastfetch" ] || fail "Fastfetch is missing from the Desktop rootfs."
+    grep -q '^P:fastfetch$' "$ROOTFS/lib/apk/db/installed" || fail "Fastfetch package is not recorded as installed."
+    [ -s "$ROOTFS/usr/share/nakanos/fastfetch/naku.ans" ] || fail "Naku Fastfetch logo is missing."
+    [ -s "$ROOTFS/etc/fastfetch/config.jsonc" ] || fail "NakanOS Fastfetch config is missing."
+    grep -q 'Based on Alpine Linux' "$ROOTFS/etc/fastfetch/config.jsonc" || fail "Fastfetch must identify Alpine as the technical base."
+fi
+
+echo "NakanOS rootfs checks passed."
+ "$ROOTFS/lib/apk/db/installed" || fail "X.Org server is missing from the Desktop rootfs."
+    grep -q '^P:lxqt-session
+    [ -x "$ROOTFS/usr/bin/fastfetch" ] || fail "Fastfetch is missing from the Desktop rootfs."
+    grep -q '^P:fastfetch$' "$ROOTFS/lib/apk/db/installed" || fail "Fastfetch package is not recorded as installed."
+    [ -s "$ROOTFS/usr/share/nakanos/fastfetch/naku.ans" ] || fail "Naku Fastfetch logo is missing."
+    [ -s "$ROOTFS/etc/fastfetch/config.jsonc" ] || fail "NakanOS Fastfetch config is missing."
+    grep -q 'Based on Alpine Linux' "$ROOTFS/etc/fastfetch/config.jsonc" || fail "Fastfetch must identify Alpine as the technical base."
+fi
+
+echo "NakanOS rootfs checks passed."
+ "$ROOTFS/lib/apk/db/installed" || fail "LXQt session package is missing from the Desktop rootfs."
     [ -x "$ROOTFS/usr/bin/fastfetch" ] || fail "Fastfetch is missing from the Desktop rootfs."
     grep -q '^P:fastfetch$' "$ROOTFS/lib/apk/db/installed" || fail "Fastfetch package is not recorded as installed."
     [ -s "$ROOTFS/usr/share/nakanos/fastfetch/naku.ans" ] || fail "Naku Fastfetch logo is missing."

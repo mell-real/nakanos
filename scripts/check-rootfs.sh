@@ -23,6 +23,7 @@ fail() {
 [ -x "$ROOTFS/etc/dinit.d/early-filesystems.sh" ] || fail "Early-filesystems script is missing or not executable."
 [ -f "$ROOTFS/etc/dinit.d/tty1" ] || fail "TTY1 service is missing."
 [ -f "$ROOTFS/etc/dinit.d/ttyS0" ] || fail "Serial console service is missing."
+[ -f "$ROOTFS/etc/dinit.d/graphics-modules" ] || fail "Desktop graphics module service is missing."
 [ -x "$ROOTFS/usr/local/sbin/nakanos-autologin" ] || fail "Live autologin helper is missing."
 grep -q '^nakanos:' "$ROOTFS/etc/passwd" || fail "Live user nakanos is missing."
 awk -F: '$1 == "nakanos" && $2 ~ /^[!*]/ { found = 1 } END { exit !found }' "$ROOTFS/etc/shadow" || fail "Live user password must remain locked."
@@ -51,6 +52,7 @@ if [ "$EDITION" = "desktop" ]; then
     [ -x "$ROOTFS/usr/bin/startlxqt" ] || fail "LXQt session launcher is missing from the Desktop rootfs."
     [ -x "$ROOTFS/usr/bin/openbox" ] || fail "Openbox window manager is missing from the Desktop rootfs."
     [ -s "$ROOTFS/home/nakanos/.xinitrc" ] || fail "LXQt X11 session file is missing."
+    [ -x "$ROOTFS/usr/local/sbin/nakanos-load-graphics" ] || fail "Graphics module loader is missing."
     grep -q '^P:linux-lts
     [ -x "$ROOTFS/usr/bin/fastfetch" ] || fail "Fastfetch is missing from the Desktop rootfs."
     grep -q '^P:fastfetch$' "$ROOTFS/lib/apk/db/installed" || fail "Fastfetch package is not recorded as installed."

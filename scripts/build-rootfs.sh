@@ -64,6 +64,37 @@ done < "$PROJECT_DIR/packages/$EDITION.txt"
 apk --root "$ROOTFS" --initdb --keys-dir /etc/apk/keys \
     --repositories-file "$ROOTFS/etc/apk/repositories" add "$@"
 
+# Replace upstream identity and login banners with NakanOS branding.
+# ID_LIKE preserves compatibility hints for software that recognizes Alpine.
+cat > "$ROOTFS/etc/os-release" <<'OS_RELEASE_EOF'
+NAME="NakanOS"
+PRETTY_NAME="NakanOS"
+ID=nakanos
+ID_LIKE=alpine
+VERSION_ID="rolling"
+HOME_URL="https://github.com/mell-real/nakanos"
+BUG_REPORT_URL="https://github.com/mell-real/nakanos/issues"
+OS_RELEASE_EOF
+
+cat > "$ROOTFS/etc/motd" <<'MOTD_EOF'
+ _   _       _                   ___  ____  
+| \ | | __ _| | ____ _ _ __   ___/ _ \/ ___| 
+|  \| |/ _` | |/ / _` | '_ \ / _ \ | |\___ \ 
+| |\  | (_| |   < (_| | | | |  __/ |_| |___) |
+|_| \_|\__,_|_|\_\__,_|_| |_|\___|\___/|____/
+
+Welcome to NakanOS Live.
+Your system is ready.
+
+Run 'fastfetch' to view system information.
+MOTD_EOF
+
+cat > "$ROOTFS/etc/issue" <<'ISSUE_EOF'
+NakanOS Live
+Kernel \\r on \\m
+ISSUE_EOF
+printf 'nakanos\\n' > "$ROOTFS/etc/hostname"
+
 DINIT_BIN=$(find "$ROOTFS" -type f -name dinit -print -quit)
 [ -n "$DINIT_BIN" ] || fail "The dinit executable was not installed."
 DINIT_REL=${DINIT_BIN#"$ROOTFS"}
@@ -108,7 +139,27 @@ if [ "$EDITION" = "desktop" ]; then
             "keys": "magenta",
             "title": "magenta"
         }
-    }
+    },
+    "modules": [
+        "title",
+        "separator",
+        "os",
+        {
+            "type": "custom",
+            "format": "Based on Alpine Linux"
+        },
+        "host",
+        "kernel",
+        "uptime",
+        "packages",
+        "shell",
+        "terminal",
+        "cpu",
+        "gpu",
+        "memory",
+        "break",
+        "colors"
+    ]
 }
 FASTFETCH_EOF
 fi

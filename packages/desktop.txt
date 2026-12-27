@@ -1,2 +1,10 @@
 # NakanOS Desktop package selections.
-# TODO: choose and validate the desktop environment and graphical stack.
+# Niri is the default Wayland compositor for the Desktop edition.
+niri
+niri-portalsconf
+xwayland
+mesa
+seatd
+foot
+fuzzel
+waybar

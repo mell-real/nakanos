@@ -57,21 +57,33 @@ BB=/bin/busybox
 PATH=/bin
 export PATH
 
-fail() {
+log() {
     echo "NakanOS initramfs: $*" >/dev/console
+    [ ! -c /dev/ttyS0 ] || echo "NakanOS initramfs: $*" >/dev/ttyS0
+}
+
+fail() {
+    log "FATAL: $*"
     exec "$BB" sh
 }
 
+log "starting"
 "$BB" mount -t devtmpfs devtmpfs /dev || fail "cannot mount devtmpfs"
+log "devtmpfs mounted"
 "$BB" mount -t proc proc /proc || fail "cannot mount proc"
+log "proc mounted"
 "$BB" mount -t sysfs sysfs /sys || fail "cannot mount sysfs"
+log "sysfs mounted"
 "$BB" mount -t tmpfs -o size=1g tmpfs /newroot || fail "cannot create temporary root"
+log "temporary root mounted; unpacking rootfs"
 "$BB" tar -xzf /rootfs.tar.gz -C /newroot || fail "cannot unpack NakanOS rootfs"
+log "rootfs unpacked"
 
 "$BB" mkdir -p /newroot/dev /newroot/proc /newroot/sys
 "$BB" mount -o move /dev /newroot/dev || fail "cannot move /dev"
 "$BB" mount -o move /proc /newroot/proc || fail "cannot move /proc"
 "$BB" mount -o move /sys /newroot/sys || fail "cannot move /sys"
+log "switching to NakanOS"
 
 exec "$BB" switch_root /newroot /sbin/init
 INIT_EOF

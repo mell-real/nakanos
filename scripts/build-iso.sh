@@ -8,7 +8,7 @@ ROOTFS_ARCHIVE="$BUILD_DIR/nakanos-rootfs-v3.25-x86_64.tar.gz"
 ISO_ROOT="$BUILD_DIR/iso-root"
 INITRD="$BUILD_DIR/initramfs"
 ISO="$BUILD_DIR/nakanos-v3.25-x86_64.iso"
-INITRAMFS="$ISO_ROOT/boot/initramfs-nakanos"
+INITRAMFS="$ISO_ROOT/boot/initramfs-nakanos.cpio"
 
 fail() {
     echo "ERROR: $*" >&2
@@ -94,8 +94,9 @@ chmod 0755 "$INITRD/init"
     find . -print | cpio -o -H newc > "$BUILD_DIR/initramfs.cpio"
 )
 [ -s "$BUILD_DIR/initramfs.cpio" ] || fail "The initramfs cpio archive is empty."
-gzip -9 -c "$BUILD_DIR/initramfs.cpio" > "$INITRAMFS"
-gzip -t "$INITRAMFS" || fail "The initramfs gzip stream is corrupt."
+cp "$BUILD_DIR/initramfs.cpio" "$INITRAMFS"
+[ -s "$INITRAMFS" ] || fail "The initramfs cpio image is empty."
+cpio -it < "$INITRAMFS" >/dev/null 2>&1 || fail "The initramfs cpio image cannot be read."
 
 # BusyBox cpio may print entries with or without a leading ./; normalize them.
 cpio -it < "$BUILD_DIR/initramfs.cpio" 2>/dev/null | sed 's#^\./##' > "$BUILD_DIR/initramfs.contents"
@@ -108,13 +109,16 @@ set timeout=5
 
 menuentry "NakanOS v3.25 (Live)" {
     linux /boot/vmlinuz-lts noapic rdinit=/init earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8 initcall_debug
-    initrd /boot/initramfs-nakanos
+    initrd /boot/initramfs-nakanos.cpio
 }
 GRUB_EOF
 
 grub-mkrescue -o "$ISO" "$ISO_ROOT"
 [ -s "$ISO" ] || fail "GRUB did not create the ISO image."
 xorriso -indev "$ISO" -report_el_torito as_mkisofs 2>&1 | grep -q 'El Torito' || fail "ISO boot catalog validation failed."
+xorriso -osirrox on -indev "$ISO" -extract /boot/initramfs-nakanos.cpio "$BUILD_DIR/iso-initramfs-check.cpio" >/dev/null 2>&1 || fail "Could not read the initramfs back from the finished ISO."
+cmp "$INITRAMFS" "$BUILD_DIR/iso-initramfs-check.cpio" || fail "The initramfs inside the ISO differs from the built archive."
+cpio -it < "$BUILD_DIR/iso-initramfs-check.cpio" 2>/dev/null | sed 's#^\./##' | grep -qx init || fail "The ISO initramfs does not contain /init."
 
 printf '\nNakanOS ISO created: %s\n' "$ISO"
 printf 'The ISO boots a live rootfs from RAM and starts Dinit as PID 1.\n'

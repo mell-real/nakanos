@@ -57,22 +57,3 @@ if [ "$EDITION" = "desktop" ]; then
 fi
 
 echo "NakanOS rootfs checks passed."
- "$ROOTFS/etc/os-release" || fail "NakanOS os-release identity is missing."
-
-if grep -Eq '^P:(openrc|busybox-openrc|busybox-mdev-openrc)$' "$ROOTFS/lib/apk/db/installed"; then
-    fail "OpenRC package detected in the NakanOS base rootfs."
-fi
-
-grep -q '^P:dinit$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit package is not recorded as installed."
-grep -q '^P:dinit-shutdown$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit shutdown utilities are missing."
-
-if [ "$EDITION" = "desktop" ]; then
-    [ -x "$ROOTFS/usr/bin/niri" ] || fail "Niri compositor is missing from the Desktop rootfs."
-    grep -q '^P:niri$' "$ROOTFS/lib/apk/db/installed" || fail "Niri package is not recorded as installed."
-    [ -x "$ROOTFS/usr/bin/fastfetch" ] || fail "Fastfetch is missing from the Desktop rootfs."
-    grep -q '^P:fastfetch$' "$ROOTFS/lib/apk/db/installed" || fail "Fastfetch package is not recorded as installed."
-    [ -s "$ROOTFS/usr/share/nakanos/fastfetch/naku.ans" ] || fail "Naku Fastfetch logo is missing."
-    [ -s "$ROOTFS/etc/fastfetch/config.jsonc" ] || fail "NakanOS Fastfetch config is missing."
-fi
-
-echo "NakanOS rootfs checks passed."

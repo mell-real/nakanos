@@ -8,7 +8,7 @@ because its current dependency closure pulls OpenRC-related packages.
 
 ## Edition profiles
 
-The rootfs builder defaults to the Desktop edition (`NAKANOS_EDITION=desktop`). This installs the Niri Wayland compositor and its initial supporting tools from Alpine v3.25. To build the Server profile, set `NAKANOS_EDITION=server` when running the builder. Niri is installed as the Desktop default, but graphical login/session startup and the installer are not implemented yet; the current live ISO still starts at the console.
+The rootfs builder defaults to the Desktop edition (`NAKANOS_EDITION=desktop`). This installs LXQt, Openbox, X.Org, xinit, and the matching Linux LTS modules from Alpine v3.25. To build the Server profile, set `NAKANOS_EDITION=server` when running the builder. The live ISO starts at a console. Log in to the `nakanos` live account and run `startx` to launch LXQt; a display manager and automatic graphical login are not implemented yet.
 
 ## Build a live ISO
 

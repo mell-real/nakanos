@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+ROOTFS=${1:-}
+[ -n "$ROOTFS" ] || {
+    echo "Usage: $0 ROOTFS_DIRECTORY" >&2
+    exit 2
+}
+[ -d "$ROOTFS" ] || {
+    echo "Rootfs directory not found: $ROOTFS" >&2
+    exit 1
+}
+
+fail() {
+    echo "ERROR: $*" >&2
+    exit 1
+}
+
+[ -x "$ROOTFS/bin/busybox" ] || fail "BusyBox is missing."
+[ -f "$ROOTFS/etc/dinit.d/boot" ] || fail "Dinit boot target is missing."
+[ -f "$ROOTFS/etc/dinit.d/tty1" ] || fail "TTY1 service is missing."
+[ -L "$ROOTFS/sbin/init" ] || fail "/sbin/init must be a symlink to Dinit."
+[ -x "$ROOTFS/sbin/init" ] || fail "/sbin/init target is not executable."
+[ -f "$ROOTFS/lib/apk/db/installed" ] || fail "APK package database is missing."
+
+if grep -Eq '^P:(openrc|busybox-openrc|busybox-mdev-openrc)$' "$ROOTFS/lib/apk/db/installed"; then
+    fail "OpenRC package detected in the NakanOS base rootfs."
+fi
+
+grep -q '^P:dinit$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit package is not recorded as installed."
+grep -q '^P:dinit-shutdown$' "$ROOTFS/lib/apk/db/installed" || fail "Dinit shutdown utilities are missing."
+
+echo "NakanOS rootfs checks passed."

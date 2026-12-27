@@ -62,7 +62,7 @@ jobs:
           set +e
           timeout 180s qemu-system-x86_64 \
             -machine q35,accel=tcg \
-            -m 2048 \
+            -m 4096 \
             -cdrom build/nakanos-v3.25-x86_64.iso \
             -boot d \
             -display none \

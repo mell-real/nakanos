@@ -2,4 +2,5 @@
 # Dinit starts the service named "boot" when running as PID 1.
 
 type = internal
+depends-ms: early-filesystems
 depends-ms: tty1

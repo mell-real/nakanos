@@ -1,0 +1,2 @@
+# NakanOS Desktop package selections.
+# TODO: choose and validate the desktop environment and graphical stack.

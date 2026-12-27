@@ -1,6 +1,7 @@
 # NakanOS Desktop package selections.
 # Niri is the default Wayland compositor for the Desktop edition.
 niri
+fastfetch
 niri-portalsconf
 xwayland
 mesa

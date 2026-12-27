@@ -14,7 +14,10 @@ config/dinit/boot
 config/dinit/early-filesystems
 config/dinit/early-filesystems.sh
 config/dinit/tty1
+config/dinit/ttyS0
 scripts/build-rootfs.sh
+scripts/build-iso.sh
+scripts/check-iso.sh
 scripts/check-rootfs.sh
 "
 

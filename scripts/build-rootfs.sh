@@ -78,6 +78,19 @@ install -m 0755 "$PROJECT_DIR/config/dinit/early-filesystems.sh" "$ROOTFS/etc/di
 install -m 0644 "$PROJECT_DIR/config/dinit/tty1" "$ROOTFS/etc/dinit.d/tty1"
 install -m 0644 "$PROJECT_DIR/config/dinit/ttyS0" "$ROOTFS/etc/dinit.d/ttyS0"
 
+if [ "$EDITION" = "desktop" ]; then
+    mkdir -p "$ROOTFS/usr/share/nakanos/fastfetch" "$ROOTFS/etc/fastfetch"
+    install -m 0644 "$PROJECT_DIR/assets/naku-fastfetch.ans" "$ROOTFS/usr/share/nakanos/fastfetch/naku.ans"
+    cat > "$ROOTFS/etc/fastfetch/config.jsonc" <<'FASTFETCH_EOF'
+{
+    "logo": {
+        "type": "file",
+        "source": "/usr/share/nakanos/fastfetch/naku.ans"
+    }
+}
+FASTFETCH_EOF
+fi
+
 [ -x "$ROOTFS/bin/busybox" ] || fail "BusyBox is missing."
 chroot "$ROOTFS" /bin/busybox --list | grep -qx getty || fail "BusyBox was built without getty."
 chroot "$ROOTFS" /bin/busybox --list | grep -qx login || fail "BusyBox was built without login."

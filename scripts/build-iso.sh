@@ -97,8 +97,8 @@ chmod 0755 "$INITRD/init"
 gzip -9 -c "$BUILD_DIR/initramfs.cpio" > "$INITRAMFS"
 gzip -t "$INITRAMFS" || fail "The initramfs gzip stream is corrupt."
 cpio -it < "$BUILD_DIR/initramfs.cpio" > "$BUILD_DIR/initramfs.contents" 2>/dev/null
-grep -Eq '^\\./init$|^init
-grep -Eq '^\\./rootfs\\.tar\\.gz$|^rootfs\\.tar\\.gz
+grep -qx './init' "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain ./init."
+grep -qx './rootfs.tar.gz' "$BUILD_DIR/initramfs.contents" || fail "The initramfs does not contain ./rootfs.tar.gz."
 
 cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'GRUB_EOF'
 set default=0

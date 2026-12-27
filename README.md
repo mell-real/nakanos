@@ -1,56 +1,59 @@
 # NakanOS
 
-A lightweight Linux distribution built on Alpine Linux.
+NakanOS is an Alpine Linux-based distribution project.
 
-> **Status:** Early development. NakanOS is not ready for daily use.
+> **Development status:** Experimental. No bootable NakanOS image is available yet. Do not use this project as a daily-driver operating system.
 
-## Goals
+## Project goals
 
-- Use Alpine Linux as the upstream base and `apk` as the package manager.
-- Use **dinit** as the default init and service manager.
-- Provide separate Desktop and Server editions.
-- Provide a reproducible build process for x86_64 images.
-- Keep the base installation small and understandable.
-- Document project-specific changes and test every boot-critical change.
+- Use Alpine Linux as the upstream base.
+- Keep `apk` as the system package manager.
+- Use **dinit** as PID 1 and the service manager in the Desktop and Server editions.
+- Maintain separate Desktop and Server package selections.
+- Target x86_64 first.
+- Build images reproducibly and test boot-critical changes in a virtual machine.
 
-## Editions
+## Planned editions
 
-- **NakanOS Desktop** — graphical workstation edition. The desktop environment and display stack are not selected yet.
-- **NakanOS Server** — server-oriented edition. Its default service set is not selected yet.
+- **NakanOS Desktop** — a graphical workstation edition. The desktop environment, display stack, audio stack, and graphical login manager have not yet been selected.
+- **NakanOS Server** — a server-oriented edition with a deliberately small default service set. Networking and remote-administration defaults are still to be selected.
 
-A minimal edition is not currently in scope.
+A separate minimal edition is not currently in scope.
 
-## Project structure
+## Technology decisions
 
-```text
-.
-├── .github/
-│   └── workflows/
-├── config/       # NakanOS-specific configuration
-├── docs/         # Design and build documentation
-├── packages/     # Package manifests for editions
-├── scripts/      # Build and validation helpers
-└── Makefile
-```
-
-## Current technical direction
-
-| Area | Decision |
+| Component | Current decision |
 |---|---|
-| Upstream base | Alpine Linux |
-| Package manager | apk |
-| Init and service manager | dinit |
+| Upstream distribution | Alpine Linux |
+| Package manager | `apk` |
+| Init and service manager | `dinit` |
 | Initial architecture | x86_64 |
 | Editions | Desktop and Server |
 
-Alpine's package repositories remain the source for system packages. NakanOS will provide its own dinit boot integration and service definitions; it will not assume that OpenRC service scripts can be used directly by dinit.
+OpenRC is not the planned service manager. Alpine packages and dependencies must be audited carefully: NakanOS must not assume that OpenRC service scripts are compatible with dinit, nor remove OpenRC-related packages until the selected Alpine base and package dependency closure have been checked.
 
-NakanOS is a new Alpine-based distribution, not a rebrand of Tiny Core Linux. Tiny Core-specific extensions (`.tcz`), boot scripts, and build assumptions are not part of this repository.
+## Repository layout
 
-## Development status
+```text
+.
+├── .github/workflows/  # CI checks
+├── docs/               # Architecture and integration notes
+├── packages/           # Base, Desktop, and Server package manifests
+├── scripts/            # Repository validation and build helpers
+└── Makefile
+```
 
-The repository currently contains project documentation and initial package/build scaffolding. A bootable image is not implemented yet. See [docs/architecture.md](docs/architecture.md) and [docs/dinit-integration.md](docs/dinit-integration.md).
+## Current implementation status
+
+The repository currently contains the initial architecture, package manifests, and repository checks. The dinit boot service graph, root filesystem builder, installer, and bootable ISO are **not implemented yet**.
+
+Start with:
+
+- [Architecture](docs/architecture.md)
+- [dinit integration plan](docs/dinit-integration.md)
+
+Do not treat a package manifest as proof that a package is available for every Alpine branch or architecture. The build must pin an Alpine release and verify package availability before producing an image.
 
 ## License
 
-No license has been selected yet. Until one is added, all rights are reserved by the copyright holder.
+No license has been selected yet. All rights are reserved by the copyright holder until a license is added.

@@ -11,6 +11,8 @@ packages/base.txt
 packages/desktop.txt
 packages/server.txt
 config/dinit/boot
+config/dinit/early-filesystems
+config/dinit/early-filesystems.sh
 config/dinit/tty1
 scripts/build-rootfs.sh
 scripts/check-rootfs.sh

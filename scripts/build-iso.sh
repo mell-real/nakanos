@@ -110,7 +110,8 @@ set timeout=5
 
 menuentry "NakanOS v3.25 (Live)" {
     linux /boot/vmlinuz-lts noapic rdinit=/init earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8 initcall_debug
-    initrd /boot/initramfs-nakanos.cpio.gz
+    # Keep the gzip stream compressed in GRUB; let the Linux kernel unpack it.
+    initrd --nounzip /boot/initramfs-nakanos.cpio.gz
 }
 GRUB_EOF
 

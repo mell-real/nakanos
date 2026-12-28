@@ -86,18 +86,19 @@ jobs:
           mkdir -p build/qemu-direct
           xorriso -osirrox on -indev build/nakanos-v3.25-x86_64.iso \
             -extract /boot/vmlinuz-lts build/qemu-direct/vmlinuz \
-            -extract /boot/initramfs-nakanos.cpio build/qemu-direct/initramfs.cpio
+            -extract /boot/initramfs-nakanos.cpio.gz build/qemu-direct/initramfs.cpio.gz
           echo "=== initramfs metadata ==="
           stat -c 'size=%s bytes' build/qemu-direct/initramfs.cpio
           od -An -tx1 -N16 build/qemu-direct/initramfs.cpio
           echo "=== initramfs entries ==="
-          cpio -it < build/qemu-direct/initramfs.cpio
+          gzip -t build/qemu-direct/initramfs.cpio.gz
+          gzip -dc build/qemu-direct/initramfs.cpio.gz | cpio -it
           set +e
           timeout 180s qemu-system-x86_64 \
             -machine q35,accel=tcg \
             -m 4096 \
             -kernel build/qemu-direct/vmlinuz \
-            -initrd build/qemu-direct/initramfs.cpio \
+            -initrd build/qemu-direct/initramfs.cpio.gz \
             -append 'rdinit=/init earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8' \
             -display none -serial stdio -monitor none -no-reboot \
             > /tmp/nakanos-qemu-direct.log 2>&1

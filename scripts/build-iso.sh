@@ -91,7 +91,9 @@ chmod 0755 "$INITRD/init"
 
 (
     cd "$INITRD"
-    find . -print | cpio -o -H newc > "$BUILD_DIR/initramfs.cpio"
+    # Store archive paths relative to the initramfs root (init, bin/...),
+    # not as ./init. This keeps the kernel's rdinit=/init lookup unambiguous.
+    find . -mindepth 1 -print | sed 's#^\./##' | cpio -o -H newc > "$BUILD_DIR/initramfs.cpio"
 )
 [ -s "$BUILD_DIR/initramfs.cpio" ] || fail "The initramfs cpio archive is empty."
 cp "$BUILD_DIR/initramfs.cpio" "$INITRAMFS"

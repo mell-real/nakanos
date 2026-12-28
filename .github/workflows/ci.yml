@@ -81,6 +81,38 @@ jobs:
             exit 1
           fi
           cat /tmp/nakanos-qemu-serial.log
+      - name: Isolate kernel and initramfs from GRUB
+        run: |
+          mkdir -p build/qemu-direct
+          xorriso -osirrox on -indev build/nakanos-v3.25-x86_64.iso \
+            -extract /boot/vmlinuz-lts build/qemu-direct/vmlinuz \
+            -extract /boot/initramfs-nakanos.cpio build/qemu-direct/initramfs.cpio
+          echo "=== initramfs metadata ==="
+          stat -c 'size=%s bytes' build/qemu-direct/initramfs.cpio
+          od -An -tx1 -N16 build/qemu-direct/initramfs.cpio
+          echo "=== initramfs entries ==="
+          cpio -it < build/qemu-direct/initramfs.cpio
+          set +e
+          timeout 180s qemu-system-x86_64 \
+            -machine q35,accel=tcg \
+            -m 4096 \
+            -kernel build/qemu-direct/vmlinuz \
+            -initrd build/qemu-direct/initramfs.cpio \
+            -append 'rdinit=/init earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8' \
+            -display none -serial stdio -monitor none -no-reboot \
+            > /tmp/nakanos-qemu-direct.log 2>&1
+          status=$?
+          set -e
+          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
+            cat /tmp/nakanos-qemu-direct.log
+            exit "$status"
+          fi
+          if ! grep -Eqi 'login:' /tmp/nakanos-qemu-direct.log; then
+            cat /tmp/nakanos-qemu-direct.log
+            echo "Direct kernel boot did not reach the NakanOS serial login prompt."
+            exit 1
+          fi
+          cat /tmp/nakanos-qemu-direct.log
       - name: Publish ISO artifact
         uses: actions/upload-artifact@v4
         with:

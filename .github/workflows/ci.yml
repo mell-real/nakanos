@@ -88,8 +88,8 @@ jobs:
             -extract /boot/vmlinuz-lts build/qemu-direct/vmlinuz \
             -extract /boot/initramfs-nakanos.cpio.gz build/qemu-direct/initramfs.cpio.gz
           echo "=== initramfs metadata ==="
-          stat -c 'size=%s bytes' build/qemu-direct/initramfs.cpio
-          od -An -tx1 -N16 build/qemu-direct/initramfs.cpio
+          stat -c 'size=%s bytes' build/qemu-direct/initramfs.cpio.gz
+          od -An -tx1 -N16 build/qemu-direct/initramfs.cpio.gz
           echo "=== initramfs entries ==="
           gzip -t build/qemu-direct/initramfs.cpio.gz
           gzip -dc build/qemu-direct/initramfs.cpio.gz | cpio -it

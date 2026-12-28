@@ -30,6 +30,7 @@ jobs:
             -e BUILD_DIR=/src/build \
             alpine:3.25 \
             sh -ec 'sh scripts/build-rootfs.sh && sh scripts/check-rootfs.sh build/rootfs'
+          sudo chown -R "$USER":"$USER" build
       - name: Publish rootfs build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -53,30 +54,35 @@ jobs:
             -e BUILD_DIR=/src/build \
             alpine:3.25 \
             sh -ec 'sh scripts/build-rootfs.sh && sh scripts/check-rootfs.sh build/rootfs && sh scripts/build-iso.sh && sh scripts/check-iso.sh build/nakanos-v3.25-x86_64.iso'
-      - name: Install QEMU
+          sudo chown -R "$USER":"$USER" build
+      - name: Install QEMU and archive tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86
+          sudo apt-get install -y qemu-system-x86 cpio gzip xorriso
       - name: Extract and validate boot files from ISO
         run: |
           mkdir -p build/qemu-direct build/initramfs-inspect
           xorriso -osirrox on -indev build/nakanos-v3.25-x86_64.iso \
             -extract /boot/vmlinuz-lts build/qemu-direct/vmlinuz \
             -extract /boot/initramfs-nakanos.cpio.gz build/qemu-direct/initramfs.cpio.gz
+
           echo "=== extracted boot files ==="
           stat -c '%n: %s bytes' build/qemu-direct/vmlinuz build/qemu-direct/initramfs.cpio.gz
           echo "=== initramfs gzip signature ==="
           od -An -tx1 -N16 build/qemu-direct/initramfs.cpio.gz
           gzip -t build/qemu-direct/initramfs.cpio.gz
+
           echo "=== initramfs archive listing ==="
           gzip -dc build/qemu-direct/initramfs.cpio.gz | cpio -it
           gzip -dc build/qemu-direct/initramfs.cpio.gz | cpio -idm --no-absolute-filenames -D build/initramfs-inspect
+
           echo "=== extracted /init ==="
           ls -l build/initramfs-inspect/init
           test -f build/initramfs-inspect/init
           test -x build/initramfs-inspect/init
           test -f build/initramfs-inspect/bin/busybox
           test -f build/initramfs-inspect/rootfs.tar.gz
+
           echo "=== direct kernel boot test ==="
           set +e
           timeout 180s qemu-system-x86_64 \
@@ -89,24 +95,7 @@ jobs:
             > /tmp/nakanos-qemu-direct.log 2>&1
           status=$?
           set -e
-          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
-            cat /tmp/nakanos-qemu-direct.log
-            exit "$status"
-          fi
-          if ! grep -Eqi 'login:' /tmp/nakanos-qemu-direct.log; then
-            cat /tmp/nakanos-qemu-direct.log
-            echo "Direct kernel c build/qemu-direct/initramfs.cpio.gz | cpio -it
-          set +e
-          timeout 180s qemu-system-x86_64 \
-            -machine q35,accel=tcg \
-            -m 4096 \
-            -kernel build/qemu-direct/vmlinuz \
-            -initrd build/qemu-direct/initramfs.cpio.gz \
-            -append 'rdinit=/init earlyprintk=serial,ttyS0,115200 console=ttyS0,115200n8 console=tty0 ignore_loglevel loglevel=8' \
-            -display none -serial stdio -monitor none -no-reboot \
-            > /tmp/nakanos-qemu-direct.log 2>&1
-          status=$?
-          set -e
+
           if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
             cat /tmp/nakanos-qemu-direct.log
             exit "$status"

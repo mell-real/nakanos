@@ -57,6 +57,26 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86
+      - name: Extract and validate boot files from ISO
+        run: |
+          mkdir -p build/qemu-direct build/initramfs-inspect
+          xorriso -osirrox on -indev build/nakanos-v3.25-x86_64.iso \
+            -extract /boot/vmlinuz-lts build/qemu-direct/vmlinuz \
+            -extract /boot/initramfs-nakanos.cpio.gz build/qemu-direct/initramfs.cpio.gz
+          echo "=== extracted boot files ==="
+          stat -c '%n: %s bytes' build/qemu-direct/vmlinuz build/qemu-direct/initramfs.cpio.gz
+          echo "=== initramfs gzip signature ==="
+          od -An -tx1 -N16 build/qemu-direct/initramfs.cpio.gz
+          gzip -t build/qemu-direct/initramfs.cpio.gz
+          echo "=== initramfs archive listing ==="
+          gzip -dc build/qemu-direct/initramfs.cpio.gz | cpio -it
+          gzip -dc build/qemu-direct/initramfs.cpio.gz | cpio -idm --no-absolute-filenames -D build/initramfs-inspect
+          echo "=== extracted /init ==="
+          ls -l build/initramfs-inspect/init
+          test -f build/initramfs-inspect/init
+          test -x build/initramfs-inspect/init
+          test -f build/initramfs-inspect/bin/busybox
+          test -f build/initramfs-inspect/rootfs.tar.gz
       - name: Boot ISO and wait for serial login prompt
         run: |
           set +e
